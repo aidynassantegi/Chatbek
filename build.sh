@@ -3,14 +3,17 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
-swift build -c release
+# Universal: Apple Silicon и Intel в одном приложении.
+ARCHS=(--arch arm64 --arch x86_64)
+swift build -c release "${ARCHS[@]}"
+BIN="$(swift build -c release "${ARCHS[@]}" --show-bin-path)"
 
 APP="build/Chatbek.app"
 rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources" "$APP/Contents/Frameworks"
-cp .build/release/Chatbek "$APP/Contents/MacOS/"
+cp "$BIN/Chatbek" "$APP/Contents/MacOS/"
 # whisper.cpp для голосового ввода: кладём внутрь приложения и учим исполняемый файл искать его там.
-ditto "$(swift build -c release --show-bin-path)/whisper.framework" "$APP/Contents/Frameworks/whisper.framework"
+ditto "$BIN/whisper.framework" "$APP/Contents/Frameworks/whisper.framework"
 install_name_tool -add_rpath "@executable_path/../Frameworks" "$APP/Contents/MacOS/Chatbek"
 cp Info.plist "$APP/Contents/"
 cp Resources/AppIcon.icns "$APP/Contents/Resources/" # перерисовать: swift scripts/make_icon.swift
