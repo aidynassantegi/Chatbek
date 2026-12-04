@@ -1,0 +1,8 @@
+# Сборка
+.build/
+build/
+*.xcodeproj/
+.swiftpm/
+
+# macOS
+.DS_Store
