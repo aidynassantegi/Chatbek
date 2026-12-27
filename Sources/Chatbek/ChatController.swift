@@ -40,7 +40,6 @@ final class ChatController: ChatHubObserver {
         chatView.onModelPicker = { [weak self] anchor in self?.showModelPicker(anchor) }
 
         if let sidebarList {
-            sidebarList.focusSearchOnAppear = false
             sidebarList.onOpen = { [weak self] chat in
                 guard let self, chat != self.currentChat else { return }
                 self.openChat(chat)
@@ -230,7 +229,7 @@ final class ChatController: ChatHubObserver {
             setTitle(chat.lastPathComponent)
         }
 
-        chatView.showUser(text)
+        chatView.showUser(text, animated: true)
         chatView.beginAssistant()
         chatView.setBusy(true)
         hub.send(text, in: chat, model: model)

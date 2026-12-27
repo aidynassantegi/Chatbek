@@ -7,14 +7,14 @@ A native macOS app for AI chats: a full main window like the ChatGPT and Claude 
 ## Features
 
 - **Main window** — chat list with search on the left, conversation on the right. The green button or ⌃⌘F switches to macOS full screen.
-- **Mini window** — opens with a global hotkey (⌥Space by default) from any app. It floats above all windows and Spaces, doesn't bring the main window forward and doesn't steal focus from the app you're working in.
+- **Mini window** — opens with a global hotkey (⌥Space by default) from any app. It floats above all windows and Spaces, doesn't bring the main window forward and doesn't steal focus from the app you're working in. It starts as a single message field and grows with the answer.
 - **Both windows, one chat** — open the same chat in both and the answer streams in both.
 - **Any model** — Claude Code (your Claude subscription), Anthropic API, OpenAI, Google Gemini, OpenRouter, Ollama or a custom OpenAI-compatible server (LM Studio, Groq, DeepSeek, Mistral…). Pick a model from the message field; every chat remembers its own.
 - **Chats are folders** — `~/Chatbek/<topic>/chat.md`. After the first answer the model names the chat, and the folder is renamed.
 - **Rich Markdown** — headings, tables, quotes, task lists, nested lists, strikethrough and code blocks with syntax highlighting.
 - **Local voice input** — speech recognition on your Mac with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), like Handy. Your own vocabulary and corrections.
 - **Hide from screen sharing** — keep the windows out of screenshots, recordings and calls.
-- **Native look** — light and dark themes, the system accent color, English and Russian interface.
+- **Native look** — frosted glass tinted with the icon's lagoon colors, light and dark themes, Reduce Motion support, English and Russian interface.
 
 ```
 ~/Chatbek/

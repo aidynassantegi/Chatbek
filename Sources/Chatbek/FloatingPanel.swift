@@ -22,7 +22,8 @@ final class FloatingPanel: NSPanel {
         isReleasedWhenClosed = false
         becomesKeyOnlyIfNeeded = false
         isExcludedFromWindowsMenu = true
-        minSize = NSSize(width: 340, height: 300)
+        minSize = NSSize(width: Self.minWidth, height: Self.minHeight)
+        animationBehavior = .utilityWindow
         standardWindowButton(.miniaturizeButton)?.isHidden = true
         standardWindowButton(.zoomButton)?.isHidden = true
         standardWindowButton(.closeButton)?.isHidden = true
@@ -30,10 +31,68 @@ final class FloatingPanel: NSPanel {
         titlebarAppearsTransparent = true
         titleVisibility = .hidden
         backgroundColor = Palette.background
+        NotificationCenter.default.addObserver(self, selector: #selector(userResized),
+                                               name: NSWindow.didEndLiveResizeNotification, object: self)
     }
 
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
+
+    // MARK: - Высота по содержимому
+
+    private static let minWidth: CGFloat = 340
+    private static let minHeight: CGFloat = 220
+    private static let maxHeightKey = "miniMaxHeight"
+
+    /// Выше этого окно само не растёт: высота, до которой его в последний раз растянули.
+    private lazy var maxHeight: CGFloat = {
+        let saved = UserDefaults.standard.double(forKey: Self.maxHeightKey)
+        return saved > 0 ? saved : max(frame.height, 480)
+    }()
+    /// Верхний край держим на месте: окно растёт вниз, а у нижнего края экрана временно поднимается.
+    private var top: CGFloat?
+    private var wanted: (height: CGFloat, compact: Bool)?
+    private var target: NSRect?
+    /// Высоту выбрали мышью: не меняем её, пока чат не опустеет.
+    private var isUserSized = false
+
+    /// Пустой чат — только поле ввода; дальше окно растёт вместе с перепиской.
+    func fit(height: CGFloat, compact: Bool) {
+        wanted = (height, compact)
+        guard !inLiveResize, drag == nil else { return }
+        if compact { isUserSized = false }
+        let newHeight = compact ? height : isUserSized ? frame.height : min(max(height, Self.minHeight), maxHeight)
+        minSize = NSSize(width: Self.minWidth, height: compact ? newHeight : Self.minHeight)
+        maxSize = NSSize(width: CGFloat.greatestFiniteMagnitude, height: compact ? newHeight : .greatestFiniteMagnitude)
+
+        let top = self.top ?? frame.maxY
+        self.top = top
+        var newFrame = NSRect(x: frame.minX, y: top - newHeight, width: frame.width, height: newHeight)
+        if let area = (screen ?? NSScreen.main)?.visibleFrame { newFrame.origin.y = max(newFrame.minY, area.minY + 8) }
+        guard newFrame != target else { return } // уже там или едем туда
+        target = newFrame
+        guard isVisible, !Motion.isReduced else { return setFrame(newFrame, display: true) }
+        NSAnimationContext.runAnimationGroup { context in
+            context.duration = 0.2
+            context.timingFunction = CAMediaTimingFunction(name: .easeOut)
+            animator().setFrame(newFrame, display: true)
+        }
+    }
+
+    private func refit() {
+        top = frame.maxY
+        target = nil
+        if let wanted { fit(height: wanted.height, compact: wanted.compact) }
+    }
+
+    @objc private func userResized() {
+        if wanted?.compact == false, frame.height != target?.height { // меняли высоту, а не только ширину
+            isUserSized = true
+            maxHeight = frame.height
+            UserDefaults.standard.set(Double(frame.height), forKey: Self.maxHeightKey)
+        }
+        refit()
+    }
 
     // MARK: - Перетаскивание с привязкой к центру экрана, как в Raycast
 
@@ -48,7 +107,7 @@ final class FloatingPanel: NSPanel {
     /// Окно двигаем сами, а не системой: так можно «прилипать» к центру и показывать направляющие.
     override func sendEvent(_ event: NSEvent) {
         switch event.type {
-        case .leftMouseDown where isInTitlebar(event):
+        case .leftMouseDown where isDragArea(event):
             if !isKeyWindow { makeKeyAndOrderFront(nil) }
             drag = (NSEvent.mouseLocation, frame.origin)
             return
@@ -59,6 +118,7 @@ final class FloatingPanel: NSPanel {
             drag = nil
             guides.orderOut(nil)
             saveFrame(usingName: frameAutosaveName)
+            refit()
             return
         case .keyDown where KeyRouting.shouldRedirectTyping(event, in: self, to: typingTarget):
             if let typingTarget { makeFirstResponder(typingTarget) }
@@ -68,10 +128,13 @@ final class FloatingPanel: NSPanel {
         }
     }
 
-    private func isInTitlebar(_ event: NSEvent) -> Bool {
-        guard event.locationInWindow.y >= frame.height - ChatView.headerHeight else { return false }
-        // Кнопки в шапке должны нажиматься, а не таскать окно.
-        return !(contentView?.hitTest(event.locationInWindow) is NSButton)
+    /// За шапку, а сжатое до поля ввода окно — за любое свободное место.
+    private func isDragArea(_ event: NSEvent) -> Bool {
+        guard wanted?.compact == true || event.locationInWindow.y >= frame.height - ChatView.headerHeight else { return false }
+        // Края оставляем системе: за них меняют размер. Кнопки и текст должны нажиматься, а не таскать окно.
+        guard NSRect(origin: .zero, size: frame.size).insetBy(dx: 5, dy: 5).contains(event.locationInWindow) else { return false }
+        let hit = contentView?.hitTest(event.locationInWindow)
+        return !(hit is NSButton || hit is NSTextView || hit is ChipButton || hit is SendButton || hit is NSScroller)
     }
 
     private func moveWithSnapping() {

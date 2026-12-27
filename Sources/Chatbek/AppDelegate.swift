@@ -18,6 +18,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var miniPanel: FloatingPanel!
     private var mini: ChatController!
 
+    /// Через столько после закрытия мини-окно открывается с чистым полем, а не с прошлым чатом.
+    private static let miniFreshAfter: TimeInterval = 10 * 60
+    private var miniHiddenAt: Date?
+
     private var statusItem: NSStatusItem!
     private var miniItem: NSMenuItem!
     private var recentMenu: NSMenu!
@@ -54,7 +58,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         providers.refreshAll()
 
         main.restoreLastChat()
-        mini.restoreLastChat()
+        mini.startNewChat()
         applyHideFromCapture()
         updateVoiceAvailability()
         showMainWindow()
@@ -79,6 +83,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
         let chatView = ChatView(frame: NSRect(origin: .zero, size: size))
         let sidebarList = ChatListViewController(chats: [], current: nil)
+        sidebarList.focusSearchOnAppear = false
         let mainView = MainView(frame: NSRect(origin: .zero, size: size), chatView: chatView)
         mainView.sidebar.setList(sidebarList.view)
         mainWindow.contentView = mainView
@@ -96,16 +101,24 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         miniPanel = FloatingPanel(contentRect: NSRect(origin: .zero, size: size))
         miniPanel.onHide = { [weak self] in self?.hideMini() }
         if !miniPanel.setFrameUsingName(miniFrameName), let vf = NSScreen.main?.visibleFrame {
-            miniPanel.setFrameOrigin(NSPoint(x: vf.maxX - size.width - 24, y: vf.maxY - size.height - 24))
+            // По центру в верхней трети экрана, как Spotlight и Raycast.
+            miniPanel.setFrameOrigin(NSPoint(x: vf.midX - size.width / 2, y: vf.maxY - size.height - vf.height * 0.2))
         }
         miniPanel.setFrameAutosaveName(miniFrameName)
         applyOnTop()
 
         let chatView = ChatView(frame: NSRect(origin: .zero, size: size))
         chatView.mode = .mini
-        miniPanel.contentView = chatView
+        let glass = NSVisualEffectView(frame: NSRect(origin: .zero, size: size))
+        glass.material = .popover
+        glass.blendingMode = .behindWindow
+        glass.state = .active
+        BubbleView(color: Palette.miniBackground, radius: 0).pin(to: glass)
+        chatView.pin(to: glass)
+        miniPanel.contentView = glass
         miniPanel.typingTarget = chatView.inputView
 
+        chatView.onHeightChange = { [weak self] height, compact in self?.miniPanel.fit(height: height, compact: compact) }
         mini = makeController(chatView, lastChatKey: "lastMiniChat")
         mini.onTitleChange = { [weak self] title in self?.miniPanel.title = title }
         chatView.onEscape = { [weak self] in
@@ -136,10 +149,17 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     /// Хоткей: показать мини-окно поверх всего, не вытаскивая главное окно; повторно — спрятать.
     @objc func toggleMini() {
-        if miniPanel.isVisible && miniPanel.isKeyWindow { hideMini() } else { showMini() }
+        if miniPanel.isVisible && miniPanel.isKeyWindow { return hideMini() }
+        // Вернулись не сразу — скорее всего, с новым вопросом. Прошлый чат остаётся в списке.
+        if !miniPanel.isVisible, let miniHiddenAt, Date().timeIntervalSince(miniHiddenAt) > Self.miniFreshAfter,
+           !mini.chatView.isStreaming, !mini.chatView.hasDraft {
+            mini.startNewChat()
+        }
+        showMini()
     }
 
     private func showMini() {
+        mini.chatView.reportHeight() // сразу нужной высоты, без скачка на глазах
         miniPanel.makeKeyAndOrderFront(nil)
         miniPanel.makeFirstResponder(mini.chatView.inputView)
     }
@@ -148,6 +168,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         if dictating === mini { stopDictation(transcribe: false) }
         mini.closePopovers()
         miniPanel.orderOut(nil)
+        miniHiddenAt = Date()
     }
 
     /// Кнопка в мини-окне или ⌃⌘F: открыть тот же чат в главном окне.

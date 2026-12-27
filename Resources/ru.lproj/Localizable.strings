@@ -7,7 +7,6 @@
 "Address, e.g. http://localhost:1234/v1" = "Адрес, например http://localhost:1234/v1";
 "Always on top" = "Поверх всех окон";
 "Answer stopped" = "Ответ остановлен";
-"Ask anything" = "Спросите что угодно";
 "Change…" = "Изменить…";
 "Chats" = "Список чатов";
 "Chats folder" = "Папка с чатами";
@@ -77,9 +76,7 @@
 "not set up" = "не настроен";
 "unknown error" = "неизвестная ошибка";
 "with your Claude subscription, requires Claude Code" = "по подписке Claude, нужна программа Claude Code";
-"yesterday" = "вчера";
 "← current" = "← открыт";
-"⌘⌫ to delete" = "⌘⌫ — удалить";
 "Name chats automatically" = "Придумывать названия чатов";
 "Hide from screen sharing and recording" = "Скрывать от показа и записи экрана";
 "Hidden from screen sharing and recording" = "Скрыто от показа и записи экрана";
@@ -114,8 +111,6 @@
 "Full precision: a bit more accurate on hard audio, 3× larger" = "Полная точность: чуть точнее на сложном звуке, но в 3 раза больше";
 "Open in mini window" = "Открыть в мини-окне";
 "Open in main window (⌃⌘F)" = "Открыть в главном окне (⌃⌘F)";
-"⌘N new chat   ·   ⌘D voice input   ·   ⌃⌘F full screen" = "⌘N — новый чат   ·   ⌘D — голос   ·   ⌃⌘F — полный экран";
-"⌘N new chat   ·   ⌃⌘F main window   ·   Esc hide" = "⌘N — новый чат   ·   ⌃⌘F — главное окно   ·   Esc — спрятать";
 "Mini window (%@)" = "Мини-окно (%@)";
 "Mini window" = "Мини-окно";
 "Main window" = "Главное окно";
@@ -140,3 +135,17 @@
 "Minimize" = "Свернуть";
 "Zoom" = "Изменить масштаб";
 "Copy table" = "Копировать таблицу";
+"Today" = "Сегодня";
+"Yesterday" = "Вчера";
+"Previous 7 days" = "Последние 7 дней";
+"Previous 30 days" = "Последние 30 дней";
+"Earlier" = "Раньше";
+"Good morning. Where do we start?" = "Доброе утро. С чего начнём?";
+"Good afternoon. Where do we start?" = "Добрый день. С чего начнём?";
+"Good evening. Where do we start?" = "Добрый вечер. С чего начнём?";
+"Reply to an email" = "Ответить на письмо";
+"Help me reply to this email:" = "Помоги ответить на это письмо:";
+"Translate" = "Перевести";
+"Translate this:" = "Переведи это:";
+"Explain code" = "Объяснить код";
+"Explain what this code does:" = "Объясни, что делает этот код:";

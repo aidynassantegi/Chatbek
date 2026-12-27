@@ -193,30 +193,25 @@ final class TableBlockView: BubbleView {
     }
 }
 
-/// Цитата или готовый текст (ответ, письмо, перевод): карточка с полосой слева и своей кнопкой «Копировать».
+/// Цитата или готовый текст (ответ, письмо, перевод): карточка со своей кнопкой «Копировать».
 /// Внутри — те же блоки, что в ответе (абзацы, таблицы, код). Копируется читаемый текст без разметки.
 final class QuoteBlockView: BubbleView {
-    private let bar = BubbleView(color: Palette.accent, radius: 1.5)
     private let content = BlockStackView()
     private let copyButton = HoverButton(symbol: "doc.on.doc", toolTip: String(localized: "Copy"), pointSize: 12)
 
     init() {
-        super.init(color: Palette.codeBlock, radius: 10)
+        super.init(color: Palette.quote, radius: 12)
         content.spacing = 10
         copyButton.onClick = { [weak self] in self?.copy() }
-        for view in [bar, content, copyButton] as [NSView] {
+        for view in [content, copyButton] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
         NSLayoutConstraint.activate([
-            bar.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 10),
-            bar.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-            bar.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
-            bar.widthAnchor.constraint(equalToConstant: 3),
-            content.leadingAnchor.constraint(equalTo: bar.trailingAnchor, constant: 12),
+            content.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 14),
             content.trailingAnchor.constraint(equalTo: copyButton.leadingAnchor, constant: -4),
-            content.topAnchor.constraint(equalTo: topAnchor, constant: 10),
-            content.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -10),
+            content.topAnchor.constraint(equalTo: topAnchor, constant: 11),
+            content.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -11),
             copyButton.topAnchor.constraint(equalTo: topAnchor, constant: 4),
             copyButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
         ])

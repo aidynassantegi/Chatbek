@@ -71,7 +71,7 @@ final class MainWindow: NSWindow {
         backgroundColor = Palette.background
         isReleasedWhenClosed = false
         collectionBehavior = [.fullScreenPrimary]
-        minSize = NSSize(width: 640, height: 420)
+        minSize = NSSize(width: 720, height: 440)
         tabbingMode = .disallowed
     }
 
