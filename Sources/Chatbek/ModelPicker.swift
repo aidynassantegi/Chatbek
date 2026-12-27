@@ -50,18 +50,17 @@ final class ModelPickerViewController: NSViewController, NSTableViewDataSource, 
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
 
-        emptyLabel.textColor = .secondaryLabelColor
+        emptyLabel.textColor = Palette.secondaryText
         emptyLabel.alignment = .center
 
         let separator = NSBox()
         separator.boxType = .separator
-        let settings = NSButton(title: String(localized: "Connect models…"), image: NSImage(systemSymbolName: "gearshape",
-                                                                            accessibilityDescription: nil)!,
+        let settings = NSButton(title: String(localized: "Connect models…"), image: Icon.settings.image(size: 15),
                                 target: self, action: #selector(openSettings))
         settings.isBordered = false
         settings.imagePosition = .imageLeading
-        settings.contentTintColor = .secondaryLabelColor
-        settings.font = .systemFont(ofSize: 12)
+        settings.contentTintColor = Palette.secondaryText
+        settings.font = .app(ofSize: 13.5)
 
         for view in [searchField, scroll, emptyLabel, separator, settings] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -137,14 +136,14 @@ final class ModelPickerViewController: NSViewController, NSTableViewDataSource, 
         switch rows[row] {
         case .header(let kind):
             let label = NSTextField(labelWithString: kind.title.uppercased())
-            label.font = .systemFont(ofSize: 10.5, weight: .semibold)
-            label.textColor = .secondaryLabelColor
+            label.font = .app(ofSize: 12, weight: .medium)
+            label.textColor = Palette.secondaryText
             return wrap(label, inset: 6)
         case .model(let ref, let name):
             let label = NSTextField(labelWithString: name)
-            label.font = .systemFont(ofSize: 13)
+            label.font = .app(ofSize: 14)
             label.lineBreakMode = .byTruncatingTail
-            let check = NSImageView(image: NSImage(systemSymbolName: "checkmark", accessibilityDescription: nil)!)
+            let check = NSImageView(image: Icon.check.image(size: 15))
             check.contentTintColor = Palette.accent
             check.isHidden = ref != selected
             let stack = NSStackView(views: [label, NSView(), check])

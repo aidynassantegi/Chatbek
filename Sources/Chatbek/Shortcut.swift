@@ -2,7 +2,7 @@ import AppKit
 import Carbon.HIToolbox
 
 /// Сочетание клавиш для глобального хоткея: код клавиши и модификаторы в формате Carbon.
-struct Shortcut: Equatable {
+struct Shortcut: Codable, Equatable {
     var keyCode: UInt32
     var modifiers: UInt32
 
@@ -89,7 +89,7 @@ struct Shortcut: Equatable {
 
 /// Кнопка-поле: клик — запись, следующее сочетание становится хоткеем. Esc отменяет.
 final class ShortcutRecorder: NSButton {
-    var shortcut: Shortcut { didSet { updateTitle() } }
+    var shortcut: Shortcut? { didSet { updateTitle() } }
     var onChange: ((Shortcut) -> Void)?
     /// Пока идёт запись, старый хоткей отключают, иначе он спрячет окно.
     var onRecordingChange: ((Bool) -> Void)?
@@ -97,7 +97,7 @@ final class ShortcutRecorder: NSButton {
     private var monitor: Any?
     private var recording = false { didSet { updateTitle(); onRecordingChange?(recording) } }
 
-    init(shortcut: Shortcut) {
+    init(shortcut: Shortcut?) {
         self.shortcut = shortcut
         super.init(frame: .zero)
         bezelStyle = .push
@@ -137,7 +137,7 @@ final class ShortcutRecorder: NSButton {
     }
 
     private func updateTitle() {
-        title = recording ? String(localized: "Press shortcut…") : shortcut.label
+        title = recording ? String(localized: "Press shortcut…") : shortcut?.label ?? String(localized: "Set shortcut")
     }
 
     override func viewDidMoveToWindow() {
@@ -161,17 +161,17 @@ final class SettingsView: NSView {
 
     init(shortcut: Shortcut) {
         recorder = ShortcutRecorder(shortcut: shortcut)
-        super.init(frame: NSRect(x: 0, y: 0, width: 460, height: 10))
+        super.init(frame: NSRect(x: 0, y: 0, width: SettingsPane.pageWidth, height: 10))
 
         let hotKeyLabel = NSTextField(labelWithString: String(localized: "Show / hide window"))
         let hotKeyRow = NSStackView(views: [hotKeyLabel, NSView(), recorder])
         hotKeyRow.distribution = .fill
 
-        warningLabel.font = .systemFont(ofSize: 11)
+        warningLabel.font = .app(ofSize: 12.5)
         warningLabel.textColor = .systemRed
         warningLabel.isHidden = true
 
-        folderLabel.textColor = .secondaryLabelColor
+        folderLabel.textColor = Palette.secondaryText
         folderLabel.lineBreakMode = .byTruncatingMiddle
         folderLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let folderRow = NSStackView(views: [NSTextField(labelWithString: String(localized: "Chats folder")), folderLabel,
@@ -183,7 +183,7 @@ final class SettingsView: NSView {
         stack.orientation = .vertical
         stack.alignment = .leading
         stack.spacing = 12
-        stack.setCustomSpacing(4, after: hotKeyRow)
+        stack.setCustomSpacing(12, after: hotKeyRow)
         stack.setCustomSpacing(16, after: autoTitleCheckbox)
         stack.edgeInsets = NSEdgeInsets(top: 20, left: 22, bottom: 22, right: 22)
         stack.translatesAutoresizingMaskIntoConstraints = false
@@ -193,7 +193,7 @@ final class SettingsView: NSView {
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-            widthAnchor.constraint(equalToConstant: 460),
+            widthAnchor.constraint(equalToConstant: SettingsPane.pageWidth),
         ])
         for row in [hotKeyRow, folderRow] {
             row.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -44).isActive = true

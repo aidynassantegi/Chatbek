@@ -60,6 +60,10 @@ enum KeyRouting {
 final class MainWindow: NSWindow {
     /// Поле ввода: печать всегда уходит сюда, даже если фокус в выделенном тексте ответа.
     weak var typingTarget: NSView?
+    /// Esc, который никто не обработал: закрыть настройки.
+    var onCancel: (() -> Void)?
+
+    override func cancelOperation(_ sender: Any?) { onCancel?() }
 
     init(contentRect: NSRect) {
         super.init(contentRect: contentRect,

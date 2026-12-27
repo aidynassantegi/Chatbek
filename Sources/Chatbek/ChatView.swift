@@ -1,32 +1,32 @@
 import AppKit
 
-/// «Лагуна»: цвета иконки Chatbek. Цветом выделены подложка окна, вопросы и поле ввода, остальное нейтральное.
+/// «Лагуна», приглушённая: серо-голубые тона без чистого чёрного и белого, чтобы глаза не уставали.
 enum Palette {
-    static let background = dynamic(light: .white, dark: rgb(0.106, 0.110, 0.122))
+    static let background = dynamic(light: rgb(0.973, 0.980, 0.984), dark: rgb(0.122, 0.141, 0.149))
+    static let text = dynamic(light: rgb(0.173, 0.196, 0.212), dark: rgb(0.851, 0.871, 0.875))
+    static let secondaryText = dynamic(light: rgb(0.376, 0.420, 0.447), dark: rgb(0.616, 0.655, 0.671))
     /// Подложка главного окна сверху вниз, полупрозрачная: под ней стекло macOS.
     static let backdrop = [
-        dynamic(light: rgb(0.773, 0.914, 0.937, 0.88), dark: rgb(0.071, 0.204, 0.243, 0.88)),
-        dynamic(light: rgb(0.827, 0.886, 0.953, 0.88), dark: rgb(0.094, 0.165, 0.251, 0.88)),
-        dynamic(light: rgb(0.886, 0.867, 0.941, 0.88), dark: rgb(0.149, 0.137, 0.231, 0.88)),
+        dynamic(light: rgb(0.859, 0.910, 0.922, 0.92), dark: rgb(0.078, 0.106, 0.118, 0.94)),
+        dynamic(light: rgb(0.878, 0.902, 0.925, 0.92), dark: rgb(0.078, 0.098, 0.114, 0.94)),
+        dynamic(light: rgb(0.894, 0.894, 0.922, 0.92), dark: rgb(0.086, 0.090, 0.110, 0.94)),
     ]
     /// Мини-окно: почти непрозрачный фон поверх стекла.
-    static let miniBackground = dynamic(light: rgb(1, 1, 1, 0.82), dark: rgb(0.106, 0.110, 0.122, 0.82))
-    static let rowSelected = dynamic(light: NSColor(white: 1, alpha: 0.8), dark: NSColor(white: 1, alpha: 0.13))
-    static let bubble = dynamic(light: rgb(0.875, 0.945, 0.965), dark: rgb(0.090, 0.251, 0.302))
-    static let quote = dynamic(light: rgb(0.941, 0.973, 0.980), dark: rgb(0.125, 0.169, 0.192))
-    static let composer = dynamic(light: .white, dark: rgb(0.149, 0.153, 0.169))
-    static let border = dynamic(light: NSColor(white: 0, alpha: 0.1), dark: NSColor(white: 1, alpha: 0.09))
-    static let codeBlock = dynamic(light: rgb(0.961, 0.965, 0.973), dark: rgb(0.067, 0.071, 0.082))
-    static let inlineCode = dynamic(light: NSColor(white: 0, alpha: 0.06), dark: NSColor(white: 1, alpha: 0.1))
-    static let hover = dynamic(light: NSColor(white: 0, alpha: 0.05), dark: NSColor(white: 1, alpha: 0.07))
-    static let accent = dynamic(light: rgb(0.071, 0.467, 0.769), dark: rgb(0.310, 0.749, 0.878))
-    /// Свечение вокруг поля ввода и под ним.
-    static let glow = dynamic(light: rgb(0.153, 0.725, 0.827, 0.20), dark: rgb(0.153, 0.725, 0.827, 0.22))
-    static let glowClear = dynamic(light: rgb(0.153, 0.725, 0.827, 0), dark: rgb(0.153, 0.725, 0.827, 0))
-    /// Кнопка отправки: градиент иконки, одинаковый в обеих темах.
-    static let sendTop = rgb(0.133, 0.655, 0.780)
-    static let sendBottom = rgb(0.071, 0.467, 0.769)
-    static let sendDisabled = dynamic(light: rgb(0.871, 0.878, 0.890), dark: NSColor(white: 1, alpha: 0.12))
+    static let miniBackground = dynamic(light: rgb(0.973, 0.980, 0.984, 0.92), dark: rgb(0.122, 0.141, 0.149, 0.94))
+    static let placeholder = dynamic(light: rgb(0.478, 0.518, 0.545), dark: rgb(0.506, 0.545, 0.561))
+    static let rowSelected = dynamic(light: NSColor(white: 1, alpha: 0.7), dark: NSColor(white: 1, alpha: 0.09))
+    static let bubble = dynamic(light: rgb(0.882, 0.929, 0.941), dark: rgb(0.169, 0.227, 0.247))
+    static let quote = dynamic(light: rgb(0.933, 0.957, 0.965), dark: rgb(0.149, 0.180, 0.192))
+    static let composer = dynamic(light: rgb(0.996, 0.998, 1), dark: rgb(0.153, 0.176, 0.188))
+    static let border = dynamic(light: NSColor(white: 0, alpha: 0.09), dark: NSColor(white: 1, alpha: 0.08))
+    static let codeBlock = dynamic(light: rgb(0.937, 0.949, 0.957), dark: rgb(0.098, 0.114, 0.122))
+    static let inlineCode = dynamic(light: NSColor(white: 0, alpha: 0.05), dark: NSColor(white: 1, alpha: 0.08))
+    static let hover = dynamic(light: NSColor(white: 0, alpha: 0.04), dark: NSColor(white: 1, alpha: 0.05))
+    static let accent = dynamic(light: rgb(0.196, 0.471, 0.553), dark: rgb(0.522, 0.718, 0.773))
+    /// Тонкая рамка вокруг поля ввода в фокусе.
+    static let focusRing = dynamic(light: rgb(0.196, 0.471, 0.553, 0.14), dark: rgb(0.522, 0.718, 0.773, 0.14))
+    static let send = dynamic(light: rgb(0.247, 0.510, 0.588), dark: rgb(0.267, 0.490, 0.557))
+    static let sendDisabled = dynamic(light: rgb(0.859, 0.878, 0.890), dark: NSColor(white: 1, alpha: 0.10))
 
     private static func rgb(_ r: CGFloat, _ g: CGFloat, _ b: CGFloat, _ alpha: CGFloat = 1) -> NSColor {
         NSColor(srgbRed: r, green: g, blue: b, alpha: alpha)
@@ -72,10 +72,10 @@ final class ChatView: NSView {
     enum Mode { case mini, main }
 
     /// Мини-окно: список чатов и «новый чат» в шапке, а пустой чат — это одно поле ввода.
-    /// Главное окно: они в боковой панели, в пустом чате поле ввода по центру под приветствием.
+    /// Главное окно: они в боковой панели, в пустом чате поле ввода по центру.
     var mode = Mode.mini {
         didSet {
-            switchButton.symbol = mode == .main ? "pip.enter" : "arrow.up.left.and.arrow.down.right"
+            switchButton.icon = mode == .main ? .miniWindow : .expand
             switchButton.toolTip = mode == .main ? String(localized: "Open in mini window")
                                                  : String(localized: "Open in main window (⌃⌘F)")
             composer.isFlat = mode == .mini
@@ -106,22 +106,18 @@ final class ChatView: NSView {
     }
 
     private let titleLabel = NSTextField(labelWithString: "")
-    private let hiddenIcon = NSImageView(image: NSImage(systemSymbolName: "eye.slash", accessibilityDescription: nil)!)
+    private let hiddenIcon = NSImageView(image: Icon.hidden.image(size: 15, lineWidth: 2))
 
     /// Значок перед названием: окно скрыто от показа и записи экрана, собеседники его не видят.
     var isHiddenFromCapture = false {
         didSet { arrange() }
     }
-    private let listButton = HoverButton(symbol: "list.bullet", toolTip: String(localized: "Chats"))
-    private let newChatButton = HoverButton(symbol: "square.and.pencil", toolTip: String(localized: "New chat (⌘N)"))
-    private let switchButton = HoverButton(symbol: "arrow.up.left.and.arrow.down.right",
+    private let listButton = HoverButton(icon: .list, toolTip: String(localized: "Chats"))
+    private let newChatButton = HoverButton(icon: .newChat, toolTip: String(localized: "New chat (⌘N)"))
+    private let switchButton = HoverButton(icon: .expand,
                                            toolTip: String(localized: "Open in main window (⌃⌘F)"))
     private let scrollView = NSScrollView()
     private let stack = NSStackView()
-    private let greeting = NSTextField(labelWithString: "")
-    private let starters = NSStackView()
-    private let glow = GradientView(colors: [Palette.glow, Palette.glowClear],
-                                    start: CGPoint(x: 0.5, y: 0), end: CGPoint(x: 1.1, y: 1), type: .radial)
     private let composer = Composer()
     private var composerWidths: [NSLayoutConstraint] = []
     private var composerMaxWidth: NSLayoutConstraint!
@@ -135,11 +131,10 @@ final class ChatView: NSView {
     override init(frame: NSRect) {
         super.init(frame: frame)
 
-        titleLabel.font = .rounded(ofSize: 13.5, weight: .semibold)
-        titleLabel.textColor = .labelColor
+        titleLabel.font = .app(ofSize: 15, weight: .semibold)
+        titleLabel.textColor = Palette.text
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        hiddenIcon.symbolConfiguration = .init(pointSize: 12, weight: .semibold)
         hiddenIcon.contentTintColor = Palette.accent
         hiddenIcon.toolTip = String(localized: "Hidden from screen sharing and recording")
         hiddenIcon.setContentHuggingPriority(.required, for: .horizontal)
@@ -167,17 +162,6 @@ final class ChatView: NSView {
         stack.spacing = 16
         stack.edgeInsets = NSEdgeInsets(top: 6, left: 0, bottom: 20, right: 0)
 
-        greeting.font = .rounded(ofSize: 27, weight: .semibold)
-        greeting.textColor = .labelColor
-        starters.spacing = 8
-        for (title, text) in Self.starterTexts {
-            let chip = StarterChip(title: title)
-            chip.onClick = { [weak self] in self?.composer.insertStarter(text) }
-            starters.addArrangedSubview(chip)
-        }
-        glow.layer?.cornerRadius = Self.cardRadius
-        glow.layer?.masksToBounds = true
-
         composer.onSend = { [weak self] text in self?.onSubmit?(text) ?? false }
         composer.onStop = { [weak self] in self?.onStop?() }
         composer.onEscape = { [weak self] in self?.onEscape?() }
@@ -195,14 +179,12 @@ final class ChatView: NSView {
         NotificationCenter.default.addObserver(self, selector: #selector(reportHeightSoon),
                                                name: NSView.frameDidChangeNotification, object: stack)
 
-        for view in [titleLabel, listButton, newChatButton, switchButton, scrollView, document, stack,
-                     greeting, starters, glow, composer]
+        for view in [titleLabel, listButton, newChatButton, switchButton, scrollView, document, stack, composer]
             as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
         }
         document.addSubview(stack)
-        for view in [glow, titleRow, listButton, newChatButton, switchButton, scrollView, greeting, starters, composer]
-            as [NSView] {
+        for view in [titleRow, listButton, newChatButton, switchButton, scrollView, composer] as [NSView] {
             addSubview(view)
         }
 
@@ -249,17 +231,7 @@ final class ChatView: NSView {
 
             composer.centerXAnchor.constraint(equalTo: centerXAnchor),
             composerMaxWidth,
-            greeting.centerXAnchor.constraint(equalTo: centerXAnchor),
-            greeting.bottomAnchor.constraint(equalTo: composer.topAnchor, constant: -22),
-            starters.centerXAnchor.constraint(equalTo: centerXAnchor),
-            starters.topAnchor.constraint(equalTo: composer.bottomAnchor, constant: 14),
-
-            glow.leadingAnchor.constraint(equalTo: leadingAnchor),
-            glow.trailingAnchor.constraint(equalTo: trailingAnchor),
-            glow.bottomAnchor.constraint(equalTo: bottomAnchor),
-            glow.heightAnchor.constraint(equalToConstant: 170),
         ])
-        updateGreeting()
         arrange()
     }
 
@@ -273,19 +245,10 @@ final class ChatView: NSView {
 
     // MARK: - Пустой чат
 
-    private static let starterTexts = [
-        (String(localized: "Reply to an email"), String(localized: "Help me reply to this email:")),
-        (String(localized: "Translate"), String(localized: "Translate this:")),
-        (String(localized: "Explain code"), String(localized: "Explain what this code does:")),
-    ]
-
     /// Расставляет поле ввода и показывает то, что нужно пустому чату или переписке в этом режиме.
     private func arrange() {
         let compact = isEmpty && mode == .mini
         let welcome = isEmpty && mode == .main
-        greeting.isHidden = !welcome
-        starters.isHidden = !welcome
-        glow.isHidden = isEmpty || mode == .mini
         titleLabel.isHidden = isEmpty
         hiddenIcon.isHidden = !isHiddenFromCapture || compact
         composer.isCompact = compact
@@ -309,22 +272,6 @@ final class ChatView: NSView {
             layoutSubtreeIfNeeded()
             Motion.slide(composer, fromOffset: oldY - composer.frame.minY)
         }
-    }
-
-    /// Приложение живёт сутками: приветствие обновляем каждый раз, когда к окну возвращаются.
-    @objc private func updateGreeting() {
-        switch Calendar.current.component(.hour, from: Date()) {
-        case 5..<12: greeting.stringValue = String(localized: "Good morning. Where do we start?")
-        case 12..<18: greeting.stringValue = String(localized: "Good afternoon. Where do we start?")
-        default: greeting.stringValue = String(localized: "Good evening. Where do we start?")
-        }
-    }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        guard let window else { return }
-        NotificationCenter.default.addObserver(self, selector: #selector(updateGreeting),
-                                               name: NSWindow.didBecomeKeyNotification, object: window)
     }
 
     /// Высота меняется посреди раскладки, а окно оттуда двигать нельзя: сообщаем в следующем цикле, один раз.
@@ -366,7 +313,6 @@ final class ChatView: NSView {
         userLabels.removeAll()
         streaming = nil
         lastAssistant = nil
-        updateGreeting()
         setEmpty(true)
     }
 
@@ -406,7 +352,7 @@ final class ChatView: NSView {
         markLast(message)
     }
 
-    /// Начало ответа: пока текста нет, пульсирует точка.
+    /// Начало ответа: пока текста нет, стоит «Думаю…».
     func beginAssistant(partial: String = "") {
         let message = AssistantMessageView()
         message.update(partial)
@@ -433,7 +379,7 @@ final class ChatView: NSView {
         self.streaming = nil
     }
 
-    func showSystem(_ text: String) { showNote(text, color: .secondaryLabelColor) }
+    func showSystem(_ text: String) { showNote(text, color: Palette.secondaryText) }
     func showError(_ text: String) { showNote(text, color: .systemRed) }
 
     func setBusy(_ busy: Bool) { composer.busy = busy }
@@ -451,7 +397,7 @@ final class ChatView: NSView {
     private func showNote(_ text: String, color: NSColor) {
         let label = WrappingLabel.make()
         label.attributedStringValue = NSAttributedString(string: text, attributes: [
-            .font: NSFont.systemFont(ofSize: 12),
+            .font: NSFont.app(ofSize: 13.5),
             .foregroundColor: color,
         ])
         addRow(label)
@@ -490,14 +436,16 @@ final class AssistantMessageView: NSView {
     var isLast = false { didSet { updateActions() } }
 
     private let content = BlockStackView()
-    private let pulse = PulseView()
-    private let copyButton = HoverButton(symbol: "doc.on.doc", toolTip: String(localized: "Copy"), pointSize: 12.5)
+    private let pulse = NSTextField(labelWithString: String(localized: "Thinking…"))
+    private let copyButton = HoverButton(icon: .copy, toolTip: String(localized: "Copy"), pointSize: 12.5)
     private var finished = false
     private var hovering = false
 
     init() {
         super.init(frame: .zero)
         copyButton.onClick = { [weak self] in self?.copy() }
+        pulse.font = Markdown.bodyFont
+        pulse.textColor = Palette.secondaryText
 
         for view in [content, pulse, copyButton] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -507,7 +455,7 @@ final class AssistantMessageView: NSView {
             content.topAnchor.constraint(equalTo: topAnchor),
             content.leadingAnchor.constraint(equalTo: leadingAnchor),
             content.trailingAnchor.constraint(equalTo: trailingAnchor),
-            pulse.topAnchor.constraint(equalTo: topAnchor, constant: 5),
+            pulse.topAnchor.constraint(equalTo: topAnchor, constant: 1),
             pulse.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 2),
             copyButton.topAnchor.constraint(equalTo: content.bottomAnchor, constant: 2),
             copyButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: -6),
@@ -556,7 +504,7 @@ final class AssistantMessageView: NSView {
 /// Блок кода: скруглённая подложка, сверху язык и «Копировать».
 final class CodeBlockView: BubbleView {
     private let languageLabel = NSTextField(labelWithString: "")
-    private let copyButton = NSButton(title: String(localized: "Copy"), target: nil, action: nil)
+    private let copyButton = NSButton(title: " " + String(localized: "Copy"), target: nil, action: nil)
     private let codeLabel = WrappingLabel.make()
     private var code = ""
     private var language = ""
@@ -565,14 +513,13 @@ final class CodeBlockView: BubbleView {
 
     init() {
         super.init(color: Palette.codeBlock, radius: 10)
-        languageLabel.font = .systemFont(ofSize: 11.5, weight: .medium)
-        languageLabel.textColor = .secondaryLabelColor
+        languageLabel.font = .app(ofSize: 12.5, weight: .medium)
+        languageLabel.textColor = Palette.secondaryText
 
         copyButton.isBordered = false
-        copyButton.font = .systemFont(ofSize: 11.5)
-        copyButton.contentTintColor = .secondaryLabelColor
-        copyButton.image = NSImage(systemSymbolName: "doc.on.doc", accessibilityDescription: nil)?
-            .withSymbolConfiguration(.init(pointSize: 10.5, weight: .regular))
+        copyButton.font = .app(ofSize: 13)
+        copyButton.contentTintColor = Palette.secondaryText
+        copyButton.image = Icon.copy.image(size: 13)
         copyButton.imagePosition = .imageLeading
         copyButton.imageHugsTitle = true
         copyButton.target = self
@@ -610,50 +557,16 @@ final class CodeBlockView: BubbleView {
     @objc private func copyCode() {
         NSPasteboard.general.clearContents()
         NSPasteboard.general.setString(code, forType: .string)
-        copyButton.title = String(localized: "Copied")
+        copyButton.title = " " + String(localized: "Copied")
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
-            self?.copyButton.title = String(localized: "Copy")
+            self?.copyButton.title = " " + String(localized: "Copy")
         }
-    }
-}
-
-/// Пульсирующая точка, пока Claude думает (как в ChatGPT).
-final class PulseView: NSView {
-    init() {
-        super.init(frame: .zero)
-        wantsLayer = true
-        NSLayoutConstraint.activate([
-            widthAnchor.constraint(equalToConstant: 11),
-            heightAnchor.constraint(equalToConstant: 11),
-        ])
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    override var wantsUpdateLayer: Bool { true }
-    override func updateLayer() {
-        layer?.backgroundColor = Palette.accent.cgColor
-        layer?.cornerRadius = 5.5
-    }
-
-    override func viewDidMoveToWindow() {
-        super.viewDidMoveToWindow()
-        guard window != nil, layer?.animation(forKey: "pulse") == nil else { return }
-        let animation = CABasicAnimation(keyPath: "opacity")
-        animation.fromValue = 1
-        animation.toValue = 0.25
-        animation.duration = 0.7
-        animation.autoreverses = true
-        animation.repeatCount = .infinity
-        animation.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        layer?.add(animation, forKey: "pulse")
     }
 }
 
 // MARK: - Поле ввода
 
 /// Закруглённое поле ввода с круглой кнопкой отправки, растёт до шести строк.
-/// В фокусе вокруг него мягкое свечение, пока модель отвечает — оно «дышит».
 final class Composer: BubbleView, NSTextViewDelegate {
     var onSend: ((String) -> Bool)?
     var onStop: (() -> Void)?
@@ -663,7 +576,6 @@ final class Composer: BubbleView, NSTextViewDelegate {
     var busy = false {
         didSet {
             updateButton()
-            updateRing()
         }
     }
 
@@ -692,15 +604,15 @@ final class Composer: BubbleView, NSTextViewDelegate {
         didSet {
             switch voiceState {
             case .idle:
-                micButton.symbol = "mic"
+                micButton.icon = .mic
                 micButton.activeTint = nil
                 textView.placeholder = String(localized: "Type a message…")
             case .recording:
-                micButton.symbol = "mic.fill"
+                micButton.icon = .mic
                 micButton.activeTint = .systemRed
                 textView.placeholder = String(localized: "Listening… click 🎤 or ⌘D to finish, Esc to cancel")
             case .transcribing:
-                micButton.symbol = "ellipsis"
+                micButton.icon = .ellipsis
                 micButton.activeTint = Palette.accent
                 textView.placeholder = String(localized: "Transcribing…")
             }
@@ -712,11 +624,10 @@ final class Composer: BubbleView, NSTextViewDelegate {
     let modelButton = ChipButton()
     private let scroll = NSScrollView()
     private let button = SendButton()
-    private let micButton = HoverButton(symbol: "mic", toolTip: String(localized: "Voice input (⌘D)"), pointSize: 14)
-    let chatsButton = HoverButton(symbol: "list.bullet", toolTip: String(localized: "Chats"), pointSize: 14)
-    private let hiddenIcon = NSImageView(image: NSImage(systemSymbolName: "eye.slash", accessibilityDescription: nil)!)
+    private let micButton = HoverButton(icon: .mic, toolTip: String(localized: "Voice input (⌘D)"), pointSize: 14)
+    let chatsButton = HoverButton(icon: .list, toolTip: String(localized: "Chats"), pointSize: 14)
+    private let hiddenIcon = NSImageView(image: Icon.hidden.image(size: 15, lineWidth: 2))
     private let ring = CALayer()
-    private var lastStarter: String?
     private var focused = false { didSet { updateRing() } }
     private var heightConstraint: NSLayoutConstraint!
 
@@ -730,8 +641,8 @@ final class Composer: BubbleView, NSTextViewDelegate {
 
         textView.placeholder = String(localized: "Type a message…")
         textView.font = Markdown.bodyFont
-        textView.textColor = .labelColor
-        textView.insertionPointColor = .labelColor
+        textView.textColor = Palette.text
+        textView.insertionPointColor = Palette.accent
         textView.isRichText = false
         textView.allowsUndo = true
         textView.drawsBackground = false
@@ -760,7 +671,6 @@ final class Composer: BubbleView, NSTextViewDelegate {
         micButton.isHidden = true
         chatsButton.isHidden = true
         hiddenIcon.isHidden = true
-        hiddenIcon.symbolConfiguration = .init(pointSize: 12, weight: .semibold)
         hiddenIcon.contentTintColor = Palette.accent
         hiddenIcon.toolTip = String(localized: "Hidden from screen sharing and recording")
         let tools = NSStackView(views: [hiddenIcon, chatsButton, micButton])
@@ -803,23 +713,12 @@ final class Composer: BubbleView, NSTextViewDelegate {
 
     override func updateLayer() {
         super.updateLayer()
-        ring.borderColor = Palette.glow.cgColor
+        ring.borderColor = Palette.focusRing.cgColor
     }
 
     private func updateRing() {
         border = isFlat ? nil : Palette.border
-        ring.opacity = !isFlat && (focused || busy) ? 1 : 0
-        guard busy, !isFlat, !Motion.isReduced else { return ring.removeAnimation(forKey: "breathe") }
-        guard ring.animation(forKey: "breathe") == nil else { return }
-        let breathe = CABasicAnimation(keyPath: "borderWidth")
-        breathe.fromValue = 3
-        breathe.toValue = 0.5
-        breathe.duration = 1.1
-        breathe.autoreverses = true
-        breathe.repeatCount = .infinity
-        breathe.isRemovedOnCompletion = false // пережить скрытие окна
-        breathe.timingFunction = CAMediaTimingFunction(name: .easeInEaseOut)
-        ring.add(breathe, forKey: "breathe")
+        ring.opacity = !isFlat && focused ? 1 : 0
     }
 
     private var lineHeight: CGFloat {
@@ -848,20 +747,8 @@ final class Composer: BubbleView, NSTextViewDelegate {
         textView.window?.makeFirstResponder(textView)
     }
 
-    /// Начало запроса из подсказки. Уже набранное остаётся ниже, прошлая подсказка заменяется.
-    func insertStarter(_ text: String) {
-        let current = textView.string as NSString
-        var replaced = NSRange(location: 0, length: 0)
-        if let lastStarter, current.hasPrefix(lastStarter) { replaced.length = (lastStarter as NSString).length }
-        let starter = text + "\n"
-        lastStarter = starter
-        textView.window?.makeFirstResponder(textView)
-        textView.insertText(starter, replacementRange: replaced)
-        textView.setSelectedRange(NSRange(location: (textView.string as NSString).length, length: 0))
-    }
-
     private func updateButton() {
-        button.symbol = busy ? "stop.fill" : "arrow.up"
+        button.icon = busy ? .stop : .send
         button.isEnabled = busy || !trimmedText.isEmpty
     }
 
@@ -918,31 +805,23 @@ final class PlaceholderTextView: NSTextView {
         let padding = textContainer?.lineFragmentPadding ?? 0
         let origin = NSPoint(x: textContainerOrigin.x + padding, y: textContainerOrigin.y)
         (placeholder as NSString).draw(at: origin, withAttributes: [
-            .font: font, .foregroundColor: NSColor.placeholderTextColor])
+            .font: font, .foregroundColor: Palette.placeholder])
     }
 }
 
 /// Круглая кнопка: ↑ отправить или ■ остановить.
 final class SendButton: NSControl {
-    var symbol = "arrow.up" { didSet { needsDisplay = true } }
+    var icon = Icon.send { didSet { needsDisplay = true } }
     override var isEnabled: Bool { didSet { needsDisplay = true } }
 
     override func draw(_ dirtyRect: NSRect) {
         let circle = NSBezierPath(ovalIn: bounds)
-        if isEnabled {
-            NSGradient(starting: Palette.sendTop, ending: Palette.sendBottom)?.draw(in: circle, angle: -90)
-        } else {
-            Palette.sendDisabled.setFill()
-            circle.fill()
-        }
+        (isEnabled ? Palette.send : Palette.sendDisabled).setFill()
+        circle.fill()
 
-        let config = NSImage.SymbolConfiguration(pointSize: symbol == "stop.fill" ? 11 : 14, weight: .semibold)
-            .applying(.init(paletteColors: [.white]))
-        guard let image = NSImage(systemSymbolName: symbol, accessibilityDescription: nil)?
-            .withSymbolConfiguration(config) else { return }
-        let size = image.size
-        image.draw(in: NSRect(x: bounds.midX - size.width / 2, y: bounds.midY - size.height / 2,
-                              width: size.width, height: size.height))
+        let side: CGFloat = icon == .stop ? 13 : 17
+        icon.image(size: side, color: "#FFFFFF", lineWidth: 2.5, filled: icon == .stop)
+            .draw(in: NSRect(x: bounds.midX - side / 2, y: bounds.midY - side / 2, width: side, height: side))
     }
 
     override func mouseDown(with event: NSEvent) {
@@ -959,17 +838,16 @@ final class ChipButton: NSView {
     var text = "" { didSet { label.stringValue = text } }
 
     private let label = NSTextField(labelWithString: "")
-    private let chevron = NSImageView(image: NSImage(systemSymbolName: "chevron.down", accessibilityDescription: nil)!)
+    private let chevron = NSImageView(image: Icon.chevronDown.image(size: 13, lineWidth: 2))
     private var hovering = false { didSet { needsDisplay = true } }
 
     init() {
         super.init(frame: .zero)
         wantsLayer = true
-        label.font = .systemFont(ofSize: 12, weight: .medium)
-        label.textColor = .secondaryLabelColor
+        label.font = .app(ofSize: 13.5)
+        label.textColor = Palette.secondaryText
         label.lineBreakMode = .byTruncatingTail
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        chevron.symbolConfiguration = .init(pointSize: 9, weight: .semibold)
         chevron.contentTintColor = .tertiaryLabelColor
         for view in [label, chevron] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
@@ -1007,72 +885,24 @@ final class ChipButton: NSView {
     override func mouseExited(with event: NSEvent) { hovering = false }
 }
 
-/// Подсказка в пустом чате: клик подставляет начало запроса в поле ввода.
-final class StarterChip: NSButton {
-    var onClick: (() -> Void)?
-    private var hovering = false { didSet { needsDisplay = true } }
-
-    init(title: String) {
-        super.init(frame: .zero)
-        self.title = title
-        isBordered = false
-        font = .systemFont(ofSize: 12.5)
-        contentTintColor = .secondaryLabelColor
-        wantsLayer = true
-        target = self
-        action = #selector(clicked)
-        translatesAutoresizingMaskIntoConstraints = false
-        heightAnchor.constraint(equalToConstant: 30).isActive = true
-    }
-
-    required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
-
-    override var intrinsicContentSize: NSSize {
-        NSSize(width: super.intrinsicContentSize.width + 24, height: 30)
-    }
-
-    override func draw(_ dirtyRect: NSRect) {
-        let pill = NSBezierPath(roundedRect: bounds.insetBy(dx: 0.5, dy: 0.5), xRadius: 14.5, yRadius: 14.5)
-        if hovering {
-            Palette.hover.setFill()
-            pill.fill()
-        }
-        Palette.border.setStroke()
-        pill.stroke()
-        super.draw(dirtyRect)
-    }
-
-    @objc private func clicked() { onClick?() }
-
-    override func updateTrackingAreas() {
-        super.updateTrackingAreas()
-        trackingAreas.forEach(removeTrackingArea)
-        addTrackingArea(NSTrackingArea(rect: .zero, options: [.mouseEnteredAndExited, .activeAlways, .inVisibleRect],
-                                       owner: self))
-    }
-
-    override func mouseEntered(with event: NSEvent) { hovering = true }
-    override func mouseExited(with event: NSEvent) { hovering = false }
-}
-
 /// Иконка-кнопка со скруглённой подсветкой при наведении.
 final class HoverButton: NSButton {
     var onClick: (() -> Void)?
-    var symbol: String { didSet { setSymbol(symbol) } }
+    var icon: Icon { didSet { show(icon) } }
     /// Цвет иконки во «включённом» состоянии, например во время записи голоса.
     var activeTint: NSColor? { didSet { updateHighlight() } }
     private let pointSize: CGFloat
     private var hovering = false { didSet { updateHighlight() } }
 
-    init(symbol: String, toolTip: String, pointSize: CGFloat = 16) {
-        self.symbol = symbol
+    init(icon: Icon, toolTip: String, pointSize: CGFloat = 16) {
+        self.icon = icon
         self.pointSize = pointSize
         super.init(frame: .zero)
         isBordered = false
         setButtonType(.momentaryChange)
         self.toolTip = toolTip
-        contentTintColor = .secondaryLabelColor
-        setSymbol(symbol)
+        contentTintColor = Palette.secondaryText
+        show(icon)
         target = self
         action = #selector(clicked)
         wantsLayer = true
@@ -1088,16 +918,16 @@ final class HoverButton: NSButton {
 
     /// Галочка на полторы секунды после копирования.
     func flashCheckmark() {
-        setSymbol("checkmark")
+        show(.check)
         DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { [weak self] in
             guard let self else { return }
-            self.setSymbol(self.symbol)
+            self.show(self.icon)
         }
     }
 
-    private func setSymbol(_ name: String) {
-        image = NSImage(systemSymbolName: name, accessibilityDescription: toolTip)?
-            .withSymbolConfiguration(.init(pointSize: pointSize, weight: .regular))
+    private func show(_ icon: Icon) {
+        image = icon.image(size: pointSize + 1)
+        image?.accessibilityDescription = toolTip
     }
 
     @objc private func clicked() { onClick?() }
@@ -1106,7 +936,7 @@ final class HoverButton: NSButton {
         effectiveAppearance.performAsCurrentDrawingAppearance {
             layer?.backgroundColor = hovering ? Palette.hover.cgColor : NSColor.clear.cgColor
         }
-        contentTintColor = hovering ? .labelColor : (activeTint ?? .secondaryLabelColor)
+        contentTintColor = hovering ? Palette.text : (activeTint ?? Palette.secondaryText)
     }
 
     override func viewDidChangeEffectiveAppearance() {

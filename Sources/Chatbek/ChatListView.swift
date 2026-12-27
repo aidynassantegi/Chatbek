@@ -67,10 +67,10 @@ final class ChatListViewController: NSViewController, NSTableViewDataSource, NST
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
 
-        emptyLabel.textColor = .secondaryLabelColor
+        emptyLabel.textColor = Palette.secondaryText
         emptyLabel.alignment = .center
 
-        let settings = SidebarRow(symbol: "gearshape", title: String(localized: "Settings"), shortcut: "⌘,")
+        let settings = SidebarRow(icon: .settings, title: String(localized: "Settings"), shortcut: "⌘,")
         settings.onClick = { [weak self] in self?.onSettings?() }
 
         for view in [search, scroll, emptyLabel, settings] as [NSView] {
@@ -147,7 +147,7 @@ final class ChatListViewController: NSViewController, NSTableViewDataSource, NST
     func numberOfRows(in tableView: NSTableView) -> Int { rows.count }
 
     func tableView(_ tableView: NSTableView, heightOfRow row: Int) -> CGFloat {
-        rows[row].chat == nil ? 32 : SidebarRow.height
+        rows[row].chat == nil ? 34 : SidebarRow.height
     }
 
     func tableView(_ tableView: NSTableView, shouldSelectRow row: Int) -> Bool { rows[row].chat != nil }
@@ -290,8 +290,8 @@ private final class SectionCell: NSTableCellView {
     init(title: String) {
         super.init(frame: .zero)
         let label = NSTextField(labelWithString: title)
-        label.font = .systemFont(ofSize: 11, weight: .medium)
-        label.textColor = .secondaryLabelColor
+        label.font = .app(ofSize: 12.5)
+        label.textColor = Palette.secondaryText
         label.translatesAutoresizingMaskIntoConstraints = false
         addSubview(label)
         NSLayoutConstraint.activate([
@@ -308,17 +308,17 @@ private final class ChatCell: NSTableCellView {
     var onDelete: (() -> Void)?
     private let titleLabel = NSTextField(labelWithString: "")
     private let dateLabel = NSTextField(labelWithString: "")
-    private let deleteButton = HoverButton(symbol: "trash", toolTip: String(localized: "Delete chat"), pointSize: 11)
+    private let deleteButton = HoverButton(icon: .trash, toolTip: String(localized: "Delete chat"), pointSize: 11)
     private var titleToEdge: NSLayoutConstraint!
     private var titleToDate: NSLayoutConstraint!
 
     init() {
         super.init(frame: .zero)
-        titleLabel.font = .systemFont(ofSize: 13)
+        titleLabel.font = .app(ofSize: 14)
         titleLabel.lineBreakMode = .byTruncatingTail
         titleLabel.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
-        dateLabel.font = .systemFont(ofSize: 11)
-        dateLabel.textColor = .secondaryLabelColor
+        dateLabel.font = .app(ofSize: 12)
+        dateLabel.textColor = Palette.secondaryText
         dateLabel.setContentHuggingPriority(.required, for: .horizontal)
         deleteButton.onClick = { [weak self] in self?.onDelete?() }
 

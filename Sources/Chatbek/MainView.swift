@@ -2,7 +2,7 @@ import AppKit
 
 /// Содержимое главного окна: цветная подложка, слева на ней список чатов, справа — карточка с чатом.
 final class MainView: NSView {
-    static let sidebarWidth: CGFloat = 240
+    static let sidebarWidth: CGFloat = 256
     private static let cardInset: CGFloat = 8
 
     let chatView: ChatView
@@ -28,17 +28,118 @@ final class MainView: NSView {
             card.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -Self.cardInset),
             card.leadingAnchor.constraint(equalTo: sidebar.trailingAnchor),
         ])
+        self.card = card
         chatView.mode = .main
     }
 
+    private var card: NSView!
+    private(set) var settings: SettingsPane?
+
+    /// Настройки вместо чатов и переписки; nil — вернуть чат.
+    func showSettings(_ pane: SettingsPane?) {
+        settings?.sidebar.removeFromSuperview()
+        settings?.content.removeFromSuperview()
+        settings = pane
+        sidebar.isHidden = pane != nil
+        chatView.isHidden = pane != nil
+        guard let pane else { return }
+        pane.content.pin(to: card)
+        pane.sidebar.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(pane.sidebar)
+        NSLayoutConstraint.activate([
+            pane.sidebar.topAnchor.constraint(equalTo: sidebar.topAnchor),
+            pane.sidebar.bottomAnchor.constraint(equalTo: sidebar.bottomAnchor),
+            pane.sidebar.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor),
+            pane.sidebar.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor),
+        ])
+    }
+
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
+}
+
+/// Настройки внутри главного окна: слева разделы вместо чатов, справа выбранный раздел.
+final class SettingsPane: NSObject {
+    let sidebar = NSView()
+    let content = NSView()
+    var onClose: (() -> Void)?
+
+    private let pages: [(title: String, view: NSView)]
+    private var rows: [SidebarRow] = []
+    private let titleLabel = NSTextField(labelWithString: "")
+    private let scroll = NSScrollView()
+    private let document = FlippedView()
+
+    static let pageWidth: CGFloat = 620
+
+    init(pages: [(icon: Icon, title: String, view: NSView)]) {
+        self.pages = pages.map { ($0.title, $0.view) }
+        super.init()
+
+        let back = SidebarRow(icon: .back, title: String(localized: "Back to chats"), shortcut: "Esc")
+        back.onClick = { [weak self] in self?.onClose?() }
+        let stack = NSStackView(views: [back])
+        stack.orientation = .vertical
+        stack.spacing = 1
+        for (index, page) in pages.enumerated() {
+            let row = SidebarRow(icon: page.icon, title: page.title)
+            row.onClick = { [weak self] in self?.select(index) }
+            rows.append(row)
+            stack.addArrangedSubview(row)
+            page.view.useAppFont()
+        }
+        stack.setCustomSpacing(14, after: back)
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        sidebar.addSubview(stack)
+
+        titleLabel.font = .app(ofSize: 22, weight: .semibold)
+        titleLabel.textColor = Palette.text
+        scroll.documentView = document
+        scroll.drawsBackground = false
+        scroll.hasVerticalScroller = true
+        scroll.autohidesScrollers = true
+        scroll.automaticallyAdjustsContentInsets = false
+        document.translatesAutoresizingMaskIntoConstraints = false
+        scroll.pin(to: content)
+        titleLabel.translatesAutoresizingMaskIntoConstraints = false
+        document.addSubview(titleLabel)
+
+        let inset = ChatListViewController.inset
+        NSLayoutConstraint.activate([
+            stack.topAnchor.constraint(equalTo: sidebar.topAnchor, constant: ChatView.headerHeight),
+            stack.leadingAnchor.constraint(equalTo: sidebar.leadingAnchor, constant: inset),
+            stack.trailingAnchor.constraint(equalTo: sidebar.trailingAnchor, constant: -inset),
+            document.topAnchor.constraint(equalTo: scroll.contentView.topAnchor),
+            document.leadingAnchor.constraint(equalTo: scroll.contentView.leadingAnchor),
+            document.widthAnchor.constraint(equalTo: scroll.contentView.widthAnchor),
+            titleLabel.topAnchor.constraint(equalTo: document.topAnchor, constant: 44),
+        ])
+        for row in stack.arrangedSubviews { row.widthAnchor.constraint(equalTo: stack.widthAnchor).isActive = true }
+    }
+
+    func select(_ index: Int) {
+        content.window?.makeFirstResponder(nil) // сохранить ключ из поля, в котором ещё курсор
+        for (i, row) in rows.enumerated() { row.isSelected = i == index }
+        titleLabel.stringValue = pages[index].title
+        pages.forEach { $0.view.removeFromSuperview() }
+        let page = pages[index].view
+        page.translatesAutoresizingMaskIntoConstraints = false
+        document.addSubview(page)
+        NSLayoutConstraint.activate([
+            page.topAnchor.constraint(equalTo: titleLabel.bottomAnchor, constant: 8),
+            page.centerXAnchor.constraint(equalTo: document.centerXAnchor),
+            page.bottomAnchor.constraint(equalTo: document.bottomAnchor, constant: -24),
+            page.widthAnchor.constraint(lessThanOrEqualTo: document.widthAnchor),
+            titleLabel.leadingAnchor.constraint(equalTo: page.leadingAnchor, constant: 22),
+        ])
+        scroll.contentView.scroll(to: .zero)
+    }
 }
 
 /// Боковая панель: «Новый чат» и список чатов под ним. Фон прозрачный, видна подложка окна.
 final class SidebarView: NSView {
     var onNewChat: (() -> Void)?
 
-    private let newChatRow = SidebarRow(symbol: "square.and.pencil", title: String(localized: "New chat"), shortcut: "⌘N")
+    private let newChatRow = SidebarRow(icon: .newChat, title: String(localized: "New chat"), shortcut: "⌘N")
     private var list: NSView?
 
     init() {
@@ -73,17 +174,20 @@ final class SidebarView: NSView {
 
 /// Строка-кнопка боковой панели: иконка, название, сочетание клавиш справа.
 final class SidebarRow: BubbleView {
-    static let height: CGFloat = 30
+    static let height: CGFloat = 33
     var onClick: (() -> Void)?
+    /// Открытый раздел настроек.
+    var isSelected = false { didSet { color = restColor } }
+    private var restColor: NSColor { isSelected ? Palette.rowSelected : .clear }
 
-    init(symbol: String, title: String, shortcut: String = "") {
+    init(icon: Icon, title: String, shortcut: String = "") {
         super.init(color: .clear, radius: 8)
-        let icon = Self.icon(symbol)
+        let icon = Self.iconView(icon)
         let label = NSTextField(labelWithString: title)
-        label.font = .systemFont(ofSize: 13)
+        label.font = .app(ofSize: 14)
         let keys = NSTextField(labelWithString: shortcut)
-        keys.font = .systemFont(ofSize: 11)
-        keys.textColor = .secondaryLabelColor
+        keys.font = .app(ofSize: 13)
+        keys.textColor = Palette.secondaryText
         for view in [icon, label, keys] as [NSView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
@@ -105,11 +209,10 @@ final class SidebarRow: BubbleView {
 
     required init?(coder: NSCoder) { fatalError("init(coder:) is not supported") }
 
-    static func icon(_ symbol: String) -> NSImageView {
-        let icon = NSImageView(image: NSImage(systemSymbolName: symbol, accessibilityDescription: nil)!)
-        icon.symbolConfiguration = .init(pointSize: 13, weight: .regular)
-        icon.contentTintColor = .secondaryLabelColor
-        return icon
+    static func iconView(_ icon: Icon) -> NSImageView {
+        let view = NSImageView(image: icon.image(size: 16))
+        view.contentTintColor = Palette.secondaryText
+        return view
     }
 
     override func accessibilityPerformPress() -> Bool { onClick?(); return true }
@@ -117,7 +220,7 @@ final class SidebarRow: BubbleView {
     override func mouseDown(with event: NSEvent) { color = Palette.rowSelected }
     override func mouseUp(with event: NSEvent) {
         let inside = bounds.contains(convert(event.locationInWindow, from: nil))
-        color = inside ? Palette.hover : .clear
+        color = inside && !isSelected ? Palette.hover : restColor
         if inside { onClick?() }
     }
 
@@ -128,8 +231,8 @@ final class SidebarRow: BubbleView {
                                        owner: self))
     }
 
-    override func mouseEntered(with event: NSEvent) { color = Palette.hover }
-    override func mouseExited(with event: NSEvent) { color = .clear }
+    override func mouseEntered(with event: NSEvent) { if !isSelected { color = Palette.hover } }
+    override func mouseExited(with event: NSEvent) { color = restColor }
 }
 
 /// Поиск, который выглядит как строка боковой панели, пока в него не начали печатать.
@@ -138,9 +241,9 @@ final class SearchRow: BubbleView {
 
     init(placeholder: String) {
         super.init(color: .clear, radius: 8)
-        let icon = SidebarRow.icon("magnifyingglass")
+        let icon = SidebarRow.iconView(.search)
         field.placeholderString = placeholder
-        field.font = .systemFont(ofSize: 13)
+        field.font = .app(ofSize: 14)
         field.isBordered = false
         field.drawsBackground = false
         field.focusRingType = .none

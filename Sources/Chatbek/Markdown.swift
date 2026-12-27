@@ -12,15 +12,15 @@ enum Markdown {
         case rule
     }
 
-    static let bodyFont = NSFont.systemFont(ofSize: 14)
-    static let codeFont = NSFont.monospacedSystemFont(ofSize: 12.5, weight: .regular)
-    private static let inlineCodeFont = NSFont.monospacedSystemFont(ofSize: 12.5, weight: .medium)
+    static let bodyFont = NSFont.app(ofSize: 15)
+    static let codeFont = NSFont.monospacedSystemFont(ofSize: 13.5, weight: .regular)
+    private static let inlineCodeFont = NSFont.monospacedSystemFont(ofSize: 13.5, weight: .regular)
     private static let lineSpacing: CGFloat = 4
 
     static var bodyAttributes: [NSAttributedString.Key: Any] {
         let style = NSMutableParagraphStyle()
         style.lineSpacing = lineSpacing
-        return [.font: bodyFont, .foregroundColor: NSColor.labelColor, .paragraphStyle: style]
+        return [.font: bodyFont, .foregroundColor: Palette.text, .paragraphStyle: style]
     }
 
     // MARK: - Блоки
@@ -143,7 +143,7 @@ enum Markdown {
     // MARK: - Текст
 
     /// Каждая непустая строка — отдельный абзац. Пустые строки превращаются в отступ, а не в пустую строку.
-    private static func renderText(_ lines: [String], color baseColor: NSColor = .labelColor) -> NSAttributedString? {
+    private static func renderText(_ lines: [String], color baseColor: NSColor = Palette.text) -> NSAttributedString? {
         let result = NSMutableAttributedString()
         var gapBefore = false
 
@@ -179,12 +179,12 @@ enum Markdown {
             if (1...6).contains(hashes), trimmed.dropFirst(hashes).hasPrefix(" ") {
                 content = String(trimmed.dropFirst(hashes + 1))
                 switch hashes {
-                case 1: font = .systemFont(ofSize: 20, weight: .bold)
-                case 2: font = .systemFont(ofSize: 17, weight: .semibold)
-                case 3: font = .systemFont(ofSize: 15, weight: .semibold)
+                case 1: font = .app(ofSize: 20, weight: .semibold)
+                case 2: font = .app(ofSize: 17.5, weight: .semibold)
+                case 3: font = .app(ofSize: 16, weight: .semibold)
                 default:
-                    font = .systemFont(ofSize: 14, weight: .semibold)
-                    color = .secondaryLabelColor
+                    font = .app(ofSize: 15, weight: .semibold)
+                    color = Palette.secondaryText
                 }
                 style.paragraphSpacingBefore = isFirst ? 0 : (hashes <= 2 ? 16 : 12)
                 style.paragraphSpacing = 2
@@ -197,11 +197,11 @@ enum Markdown {
                 style.paragraphSpacingBefore = isFirst ? 0 : (gapBefore ? 10 : 4)
                 content = item.text
                 marker = NSAttributedString(string: item.marker + "\t", attributes: [
-                    .font: item.isTask ? NSFont.systemFont(ofSize: 15) : bodyFont,
-                    .foregroundColor: item.isDone ? Palette.accent : (item.isTask ? NSColor.secondaryLabelColor : color),
+                    .font: item.isTask ? NSFont.app(ofSize: 16) : bodyFont,
+                    .foregroundColor: item.isDone ? Palette.accent : (item.isTask ? Palette.secondaryText : color),
                     .paragraphStyle: style,
                 ])
-                if item.isDone { color = .secondaryLabelColor }
+                if item.isDone { color = Palette.secondaryText }
             } else {
                 style.paragraphSpacingBefore = isFirst ? 0 : (gapBefore ? 10 : 2)
             }
@@ -244,7 +244,7 @@ enum Markdown {
     }
 
     /// Строчное форматирование: жирный, курсив, зачёркнутый, код, ссылки.
-    static func inline(_ text: String, font: NSFont = bodyFont, color: NSColor = .labelColor,
+    static func inline(_ text: String, font: NSFont = bodyFont, color: NSColor = Palette.text,
                        style: NSParagraphStyle? = nil) -> NSAttributedString {
         var base: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: color]
         if let style { base[.paragraphStyle] = style }
@@ -265,14 +265,14 @@ enum Markdown {
                     attributes[.backgroundColor] = Palette.inlineCode
                 }
                 if intent.contains(.stronglyEmphasized) {
-                    runFont = NSFontManager.shared.convert(runFont, toHaveTrait: .boldFontMask)
+                    runFont = runFont.emboldened
                 }
                 if intent.contains(.emphasized) {
-                    runFont = NSFontManager.shared.convert(runFont, toHaveTrait: .italicFontMask)
+                    runFont = runFont.slanted
                 }
                 if intent.contains(.strikethrough) {
                     attributes[.strikethroughStyle] = NSUnderlineStyle.single.rawValue
-                    attributes[.foregroundColor] = NSColor.secondaryLabelColor
+                    attributes[.foregroundColor] = Palette.secondaryText
                 }
             }
             if let link = run.link { attributes[.link] = link }
@@ -285,13 +285,13 @@ enum Markdown {
 
 // MARK: - Подсветка кода
 
-/// Простая подсветка без зависимостей: ключевые слова, строки, числа, комментарии. Цвета как в Xcode.
+/// Простая подсветка без зависимостей: ключевые слова, строки, числа, комментарии. Цвета приглушённые.
 enum SyntaxHighlighter {
-    private static let keyword = dynamic(light: (0.61, 0.14, 0.58), dark: (0.99, 0.37, 0.64))
-    private static let string = dynamic(light: (0.77, 0.10, 0.09), dark: (0.99, 0.42, 0.36))
-    private static let number = dynamic(light: (0.11, 0.0, 0.81), dark: (0.82, 0.75, 0.41))
+    private static let keyword = dynamic(light: (0.52, 0.27, 0.51), dark: (0.80, 0.60, 0.74))
+    private static let string = dynamic(light: (0.62, 0.30, 0.22), dark: (0.85, 0.64, 0.55))
+    private static let number = dynamic(light: (0.25, 0.34, 0.63), dark: (0.80, 0.76, 0.58))
     private static let comment = dynamic(light: (0.42, 0.47, 0.53), dark: (0.50, 0.55, 0.60))
-    private static let type = dynamic(light: (0.04, 0.31, 0.47), dark: (0.36, 0.85, 1.0))
+    private static let type = dynamic(light: (0.14, 0.40, 0.48), dark: (0.55, 0.76, 0.81))
 
     private static let keywords: Set<String> = [
         "func", "let", "var", "const", "if", "else", "for", "while", "return", "class", "struct", "enum",
@@ -314,7 +314,7 @@ enum SyntaxHighlighter {
     static func highlight(_ code: String, language: String, font: NSFont,
                           style: NSParagraphStyle) -> NSAttributedString {
         let result = NSMutableAttributedString(string: code, attributes: [
-            .font: font, .foregroundColor: NSColor.labelColor, .paragraphStyle: style,
+            .font: font, .foregroundColor: Palette.text, .paragraphStyle: style,
         ])
         let ns = code as NSString
         let full = NSRange(location: 0, length: ns.length)

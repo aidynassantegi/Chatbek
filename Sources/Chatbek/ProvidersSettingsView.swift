@@ -11,7 +11,7 @@ final class ProvidersSettingsView: NSView, NSTextFieldDelegate {
     private let customURLField = NSTextField()
 
     init(store: ProviderStore) {
-        super.init(frame: NSRect(x: 0, y: 0, width: 460, height: 10))
+        super.init(frame: NSRect(x: 0, y: 0, width: SettingsPane.pageWidth, height: 10))
 
         let stack = NSStackView()
         stack.orientation = .vertical
@@ -25,7 +25,7 @@ final class ProvidersSettingsView: NSView, NSTextFieldDelegate {
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-            widthAnchor.constraint(equalToConstant: 460),
+            widthAnchor.constraint(equalToConstant: SettingsPane.pageWidth),
         ])
 
         for kind in ProviderKind.allCases {
@@ -35,8 +35,8 @@ final class ProvidersSettingsView: NSView, NSTextFieldDelegate {
         }
         let note = NSTextField(wrappingLabelWithString:
             String(localized: "Keys are stored in the macOS Keychain. Requests go directly to the provider and are billed at its rates."))
-        note.font = .systemFont(ofSize: 11)
-        note.textColor = .tertiaryLabelColor
+        note.font = .app(ofSize: 12.5)
+        note.textColor = Palette.secondaryText
         stack.addArrangedSubview(note)
         note.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -44).isActive = true
 
@@ -47,17 +47,17 @@ final class ProvidersSettingsView: NSView, NSTextFieldDelegate {
 
     private func makeBlock(_ kind: ProviderKind, store: ProviderStore) -> NSView {
         let title = NSTextField(labelWithString: kind.title)
-        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        title.font = .app(ofSize: 14, weight: .semibold)
         let status = NSTextField(labelWithString: "")
-        status.font = .systemFont(ofSize: 11)
+        status.font = .app(ofSize: 12.5)
         status.lineBreakMode = .byTruncatingTail
         status.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         statusLabels[kind] = status
         let header = NSStackView(views: [title, NSView(), status])
 
         let subtitle = NSTextField(labelWithString: kind.subtitle)
-        subtitle.font = .systemFont(ofSize: 11)
-        subtitle.textColor = .secondaryLabelColor
+        subtitle.font = .app(ofSize: 12.5)
+        subtitle.textColor = Palette.secondaryText
 
         var controls: [NSView] = []
         switch kind {
@@ -111,7 +111,7 @@ final class ProvidersSettingsView: NSView, NSTextFieldDelegate {
         let button = NSButton(title: title, target: self, action: #selector(openHelp(_:)))
         button.isBordered = false
         button.contentTintColor = .linkColor
-        button.font = .systemFont(ofSize: 12)
+        button.font = .app(ofSize: 13.5)
         button.tag = ProviderKind.allCases.firstIndex(of: kind)!
         button.setContentHuggingPriority(.required, for: .horizontal)
         return button
@@ -149,10 +149,10 @@ final class ProvidersSettingsView: NSView, NSTextFieldDelegate {
                 (text, color) = (kind == .claudeCode ? "✓ " + String(localized: "installed") : "✓ \(models)", .systemGreen)
             } else {
                 switch kind {
-                case .claudeCode: (text, color) = (String(localized: "not installed"), .secondaryLabelColor)
-                case .ollama: (text, color) = (String(localized: "not running"), .secondaryLabelColor)
-                case .custom: (text, color) = (String(localized: "not set up"), .secondaryLabelColor)
-                default: (text, color) = (store.apiKey(kind) == nil ? String(localized: "no key") : String(localized: "checking…"), .secondaryLabelColor)
+                case .claudeCode: (text, color) = (String(localized: "not installed"), Palette.secondaryText)
+                case .ollama: (text, color) = (String(localized: "not running"), Palette.secondaryText)
+                case .custom: (text, color) = (String(localized: "not set up"), Palette.secondaryText)
+                default: (text, color) = (store.apiKey(kind) == nil ? String(localized: "no key") : String(localized: "checking…"), Palette.secondaryText)
                 }
             }
             label.stringValue = text

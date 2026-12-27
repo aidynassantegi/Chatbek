@@ -14,7 +14,7 @@ final class VoiceSettingsView: NSView, NSTextViewDelegate {
                              ("ru", String(localized: "Russian")), ("en", String(localized: "English"))]
 
     init() {
-        super.init(frame: NSRect(x: 0, y: 0, width: 460, height: 10))
+        super.init(frame: NSRect(x: 0, y: 0, width: SettingsPane.pageWidth, height: 10))
 
         enabledCheckbox.target = self
         enabledCheckbox.action = #selector(enabledChanged)
@@ -61,7 +61,7 @@ final class VoiceSettingsView: NSView, NSTextViewDelegate {
             stack.leadingAnchor.constraint(equalTo: leadingAnchor),
             stack.trailingAnchor.constraint(equalTo: trailingAnchor),
             stack.bottomAnchor.constraint(equalTo: bottomAnchor),
-            widthAnchor.constraint(equalToConstant: 460),
+            widthAnchor.constraint(equalToConstant: SettingsPane.pageWidth),
         ])
         for view in stack.arrangedSubviews where view !== enabledCheckbox {
             view.widthAnchor.constraint(equalTo: stack.widthAnchor, constant: -44).isActive = true
@@ -85,16 +85,17 @@ final class VoiceSettingsView: NSView, NSTextViewDelegate {
             modelsStack.addArrangedSubview(row)
             row.widthAnchor.constraint(equalTo: modelsStack.widthAnchor).isActive = true
         }
+        modelsStack.useAppFont()
     }
 
     private func modelRow(_ model: VoiceModel) -> NSView {
         let store = VoiceModelStore.shared
         let recommended = model.id == VoiceModel.recommended.id ? " · " + String(localized: "Recommended") : ""
         let title = NSTextField(labelWithString: "\(model.name) · \(model.sizeText)\(recommended)")
-        title.font = .systemFont(ofSize: 13, weight: .semibold)
+        title.font = .app(ofSize: 14, weight: .semibold)
         let detail = NSTextField(labelWithString: store.errors[model.id].map { "✕ \($0)" } ?? model.detail)
-        detail.font = .systemFont(ofSize: 11)
-        detail.textColor = store.errors[model.id] == nil ? .secondaryLabelColor : .systemRed
+        detail.font = .app(ofSize: 12.5)
+        detail.textColor = store.errors[model.id] == nil ? Palette.secondaryText : .systemRed
         detail.lineBreakMode = .byTruncatingTail
         detail.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         let texts = NSStackView(views: [title, detail])
@@ -115,13 +116,13 @@ final class VoiceSettingsView: NSView, NSTextViewDelegate {
             if VoiceSettings.modelID == model.id {
                 let inUse = NSTextField(labelWithString: "✓ " + String(localized: "In use"))
                 inUse.textColor = .systemGreen
-                inUse.font = .systemFont(ofSize: 12, weight: .medium)
+                inUse.font = .app(ofSize: 13.5, weight: .medium)
                 controls.append(inUse)
             } else {
                 controls.append(button(String(localized: "Use"), #selector(useModel(_:)), index))
             }
             let delete = button(String(localized: "Delete"), #selector(deleteModel(_:)), index)
-            delete.contentTintColor = .secondaryLabelColor
+            delete.contentTintColor = Palette.secondaryText
             controls.append(delete)
         } else {
             controls.append(button(String(localized: "Download"), #selector(downloadModel(_:)), index))
@@ -180,7 +181,9 @@ final class VoiceSettingsView: NSView, NSTextViewDelegate {
         scroll.autohidesScrollers = true
         scroll.borderType = .bezelBorder
         textView.isRichText = false
-        textView.font = .systemFont(ofSize: 12)
+        textView.textColor = Palette.text
+        textView.backgroundColor = Palette.composer
+        textView.font = .app(ofSize: 13.5)
         textView.isAutomaticQuoteSubstitutionEnabled = false
         textView.isAutomaticDashSubstitutionEnabled = false
         textView.isAutomaticTextReplacementEnabled = false
@@ -200,14 +203,14 @@ final class VoiceSettingsView: NSView, NSTextViewDelegate {
 
     private func heading(_ text: String) -> NSTextField {
         let label = NSTextField(labelWithString: text)
-        label.font = .systemFont(ofSize: 13, weight: .semibold)
+        label.font = .app(ofSize: 14, weight: .semibold)
         return label
     }
 
     private func note(_ text: String) -> NSTextField {
         let label = NSTextField(wrappingLabelWithString: text)
-        label.font = .systemFont(ofSize: 11)
-        label.textColor = .secondaryLabelColor
+        label.font = .app(ofSize: 12.5)
+        label.textColor = Palette.secondaryText
         return label
     }
 }

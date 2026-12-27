@@ -33,7 +33,7 @@ final class ClaudeRunner: ChatEngine {
 
     static var isInstalled: Bool { claudeExecutable != nil }
 
-    func send(_ prompt: String, model: String?, sessionID: String?,
+    func send(_ prompt: String, model: String?, sessionID: String?, system: String? = nil,
               onSession: @escaping (String) -> Void,
               onText: @escaping (String) -> Void,
               onFinish: @escaping (Outcome) -> Void) {
@@ -44,7 +44,7 @@ final class ClaudeRunner: ChatEngine {
 
         // --tools "": обычный чат, без доступа к файлам и командам.
         var args = ["-p", "--output-format", "stream-json", "--verbose", "--include-partial-messages",
-                    "--tools", "", "--system-prompt", Self.systemPrompt]
+                    "--tools", "", "--system-prompt", system ?? Self.systemPrompt]
         if let sessionID { args += ["--resume", sessionID] }
         if let model, model != "default" { args += ["--model", model] }
 

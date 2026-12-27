@@ -29,16 +29,18 @@ final class HTTPChatEngine: ChatEngine {
 
     private var task: Task<Void, Never>?
     private var interrupted = false
+    /// Ответ оборвался, упёршись в лимит длины.
+    private(set) var isTruncated = false
 
     func send(model: ModelRef, base: String, key: String?, maxTokens: Int?,
-              history: [(ChatStore.Role, String)],
+              history: [(ChatStore.Role, String)], system: String? = nil,
               onText: @escaping (String) -> Void,
               onFinish: @escaping (ChatOutcome) -> Void) {
         let messages = Self.normalize(history)
         let request: URLRequest
         do {
             request = try Self.makeRequest(model: model, base: base, key: key, maxTokens: maxTokens,
-                                           messages: messages)
+                                           messages: messages, system: system ?? Self.systemPrompt)
         } catch {
             onFinish(.failed(error.localizedDescription))
             return
@@ -60,6 +62,7 @@ final class HTTPChatEngine: ChatEngine {
                     if payload == "[DONE]" { break }
                     guard let data = payload.data(using: .utf8),
                           let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { continue }
+                    if Self.hitLimit(json) { self?.isTruncated = true }
                     switch Self.parse(json, anthropic: model.provider == .anthropic) {
                     case .text(let text): onText(text)
                     case .refusal: refused = true
@@ -99,7 +102,7 @@ final class HTTPChatEngine: ChatEngine {
     }
 
     private static func makeRequest(model: ModelRef, base: String, key: String?, maxTokens: Int?,
-                                    messages: [[String: String]]) throws -> URLRequest {
+                                    messages: [[String: String]], system: String) throws -> URLRequest {
         let anthropic = model.provider == .anthropic
         guard let url = URL(string: base + (anthropic ? "/messages" : "/chat/completions")) else {
             throw ProviderError.message(String(localized: "Invalid server address"))
@@ -111,7 +114,7 @@ final class HTTPChatEngine: ChatEngine {
 
         var body: [String: Any] = ["model": model.id, "stream": true]
         if anthropic {
-            body["system"] = systemPrompt
+            body["system"] = system
             body["messages"] = messages
             body["max_tokens"] = min(maxTokens ?? 16000, 64000)
             if anthropicFallbackModels.contains(model.id) {
@@ -119,7 +122,7 @@ final class HTTPChatEngine: ChatEngine {
                 request.setValue("server-side-fallback-2026-07-01", forHTTPHeaderField: "anthropic-beta")
             }
         } else {
-            body["messages"] = [["role": "system", "content": systemPrompt]] + messages
+            body["messages"] = [["role": "system", "content": system]] + messages
         }
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         return request
@@ -165,6 +168,11 @@ final class HTTPChatEngine: ChatEngine {
             return .text(text)
         }
         return nil
+    }
+
+    private static func hitLimit(_ json: [String: Any]) -> Bool {
+        (json["delta"] as? [String: Any])?["stop_reason"] as? String == "max_tokens"
+            || (json["choices"] as? [[String: Any]])?.first?["finish_reason"] as? String == "length"
     }
 
     /// Понятный текст ошибки из тела ответа (у всех провайдеров `{"error": {"message": ...}}`).

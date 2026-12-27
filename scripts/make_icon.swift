@@ -2,11 +2,27 @@
 // Запуск из корня проекта: swift scripts/make_icon.swift
 import AppKit
 
-// Бирюзово-голубой, как небо на флаге Казахстана, и белое облачко чата.
-let skyTop = NSColor(srgbRed: 0.18, green: 0.78, blue: 0.86, alpha: 1)
-let skyBottom = NSColor(srgbRed: 0.05, green: 0.45, blue: 0.75, alpha: 1)
-let bubbleWhite = NSColor(srgbRed: 1, green: 1, blue: 1, alpha: 1)
-let dots = NSColor(srgbRed: 0.07, green: 0.52, blue: 0.78, alpha: 1)
+func rgb(_ hex: Int, _ alpha: CGFloat = 1) -> NSColor {
+    NSColor(srgbRed: CGFloat(hex >> 16 & 255) / 255, green: CGFloat(hex >> 8 & 255) / 255,
+            blue: CGFloat(hex & 255) / 255, alpha: alpha)
+}
+
+/// Облачко чата с хвостиком снизу: tailLeft — слева, иначе справа. Сетка 1024 × 1024.
+func bubble(_ rect: NSRect, radius: CGFloat, tailLeft: Bool) -> NSBezierPath {
+    let path = NSBezierPath(roundedRect: rect, xRadius: radius, yRadius: radius)
+    // Хвостик — маленькая капля у нижнего угла, заливается вместе с облачком.
+    let x = tailLeft ? rect.minX : rect.maxX, d: CGFloat = tailLeft ? 1 : -1
+    let tail = NSBezierPath()
+    tail.move(to: NSPoint(x: x, y: rect.minY + radius))
+    tail.curve(to: NSPoint(x: x - 14 * d, y: rect.minY - 26),
+               controlPoint1: NSPoint(x: x, y: rect.minY + 30), controlPoint2: NSPoint(x: x + 4 * d, y: rect.minY - 4))
+    tail.curve(to: NSPoint(x: x + radius * d, y: rect.minY),
+               controlPoint1: NSPoint(x: x + 40 * d, y: rect.minY - 24), controlPoint2: NSPoint(x: x + 70 * d, y: rect.minY))
+    tail.line(to: NSPoint(x: x + radius * d, y: rect.minY + radius))
+    tail.close()
+    path.append(tailLeft ? tail : tail.reversed)
+    return path
+}
 
 func drawIcon(size: CGFloat) -> NSBitmapImageRep {
     let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: Int(size), pixelsHigh: Int(size),
@@ -14,57 +30,49 @@ func drawIcon(size: CGFloat) -> NSBitmapImageRep {
                                colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = NSGraphicsContext(bitmapImageRep: rep)
-    let s = size / 1024 // всё задано в сетке 1024 × 1024, как в шаблоне Apple
-
-    // Основа: скруглённый квадрат 824 × 824 с мягкой тенью.
-    let body = NSRect(x: 100 * s, y: 100 * s, width: 824 * s, height: 824 * s)
-    let squircle = NSBezierPath(roundedRect: body, xRadius: 185 * s, yRadius: 185 * s)
-    NSGraphicsContext.saveGraphicsState()
-    let shadow = NSShadow()
-    shadow.shadowColor = NSColor.black.withAlphaComponent(0.28)
-    shadow.shadowBlurRadius = 24 * s
-    shadow.shadowOffset = NSSize(width: 0, height: -10 * s)
-    shadow.set()
-    skyBottom.setFill()
-    squircle.fill()
-    NSGraphicsContext.restoreGraphicsState()
-    NSGradient(starting: skyTop, ending: skyBottom)!.draw(in: squircle, angle: -90)
-
-    // Облачко чата с хвостиком слева снизу.
-    let bubbleRect = NSRect(x: 240 * s, y: 330 * s, width: 544 * s, height: 420 * s)
-    let bubble = NSBezierPath(roundedRect: bubbleRect, xRadius: 150 * s, yRadius: 150 * s)
-    let tail = NSBezierPath()
-    tail.move(to: NSPoint(x: 300 * s, y: 400 * s))
-    tail.curve(to: NSPoint(x: 250 * s, y: 255 * s),
-               controlPoint1: NSPoint(x: 300 * s, y: 330 * s), controlPoint2: NSPoint(x: 285 * s, y: 285 * s))
-    tail.curve(to: NSPoint(x: 430 * s, y: 345 * s),
-               controlPoint1: NSPoint(x: 330 * s, y: 265 * s), controlPoint2: NSPoint(x: 395 * s, y: 300 * s))
-    tail.close()
-    // Облачко и хвостик в одном прозрачном слое, чтобы тень легла на них как на одну фигуру.
-    NSGraphicsContext.saveGraphicsState()
-    let bubbleShadow = NSShadow()
-    bubbleShadow.shadowColor = NSColor(srgbRed: 0.02, green: 0.20, blue: 0.38, alpha: 0.35)
-    bubbleShadow.shadowBlurRadius = 30 * s
-    bubbleShadow.shadowOffset = NSSize(width: 0, height: -12 * s)
-    bubbleShadow.set()
     let cg = NSGraphicsContext.current!.cgContext
-    cg.beginTransparencyLayer(auxiliaryInfo: nil)
-    bubbleWhite.setFill()
-    bubble.fill()
-    tail.fill()
-    cg.endTransparencyLayer()
-    NSGraphicsContext.restoreGraphicsState()
+    let s = size / 1024 // всё задано в сетке 1024 × 1024, как в шаблоне Apple; тени масштабируем сами
+    cg.scaleBy(x: s, y: s)
 
-    // Три точки «печатает…» в центре облачка.
-    dots.setFill()
-    for i in -1...1 {
-        let center = NSPoint(x: bubbleRect.midX + CGFloat(i) * 128 * s, y: bubbleRect.midY)
-        NSBezierPath(ovalIn: NSRect(x: center.x - 46 * s, y: center.y - 46 * s, width: 92 * s, height: 92 * s)).fill()
+    // Основа: скруглённый квадрат 824 × 824 с мягкой тенью, спокойная «лагуна».
+    let body = NSRect(x: 100, y: 100, width: 824, height: 824)
+    let squircle = NSBezierPath(roundedRect: body, xRadius: 185, yRadius: 185)
+    cg.saveGState()
+    cg.setShadow(offset: CGSize(width: 0, height: -10 * s), blur: 24 * s, color: NSColor.black.withAlphaComponent(0.25).cgColor)
+    rgb(0x5E93A2).setFill()
+    squircle.fill()
+    cg.restoreGState()
+    NSGradient(starting: rgb(0x9CC6CF), ending: rgb(0x4B8395))!.draw(in: squircle, angle: -90)
+
+    // Два облачка — разговор: дальнее полупрозрачное, ближнее светлое со строками текста.
+    let back = bubble(NSRect(x: 420, y: 520, width: 330, height: 236), radius: 104, tailLeft: false)
+    cg.saveGState()
+    cg.setAlpha(0.42)
+    cg.beginTransparencyLayer(auxiliaryInfo: nil)
+    rgb(0xFFFFFF).setFill()
+    back.fill()
+    cg.endTransparencyLayer()
+    cg.restoreGState()
+
+    let rect = NSRect(x: 258, y: 306, width: 420, height: 312)
+    cg.saveGState()
+    cg.setShadow(offset: CGSize(width: 0, height: -12 * s), blur: 36 * s, color: rgb(0x1F4654, 0.32).cgColor)
+    cg.beginTransparencyLayer(auxiliaryInfo: nil)
+    rgb(0xFBFDFD).setFill()
+    bubble(rect, radius: 116, tailLeft: true).fill()
+    cg.endTransparencyLayer()
+    cg.restoreGState()
+
+    for (y, width, color) in [(488, 230, 0x4F8798), (394, 146, 0x9CC2CC)] as [(CGFloat, CGFloat, Int)] {
+        rgb(color).setFill()
+        NSBezierPath(roundedRect: NSRect(x: rect.minX + 95, y: y, width: width, height: 44), xRadius: 22, yRadius: 22).fill()
     }
 
     NSGraphicsContext.restoreGraphicsState()
     return rep
 }
+
+func png(_ size: CGFloat) -> Data { drawIcon(size: size).representation(using: .png, properties: [:])! }
 
 let fm = FileManager.default
 let iconset = URL(fileURLWithPath: NSTemporaryDirectory()).appendingPathComponent("AppIcon.iconset")
@@ -73,12 +81,10 @@ try! fm.createDirectory(at: iconset, withIntermediateDirectories: true)
 for base in [16, 32, 128, 256, 512] {
     for scale in [1, 2] {
         let name = scale == 1 ? "icon_\(base)x\(base).png" : "icon_\(base)x\(base)@2x.png"
-        let png = drawIcon(size: CGFloat(base * scale)).representation(using: .png, properties: [:])!
-        try! png.write(to: iconset.appendingPathComponent(name))
+        try! png(CGFloat(base * scale)).write(to: iconset.appendingPathComponent(name))
     }
 }
-try! drawIcon(size: 1024).representation(using: .png, properties: [:])!
-    .write(to: URL(fileURLWithPath: "Resources/AppIcon-1024.png"))
+try! png(1024).write(to: URL(fileURLWithPath: "Resources/AppIcon-1024.png"))
 
 let iconutil = Process()
 iconutil.executableURL = URL(fileURLWithPath: "/usr/bin/iconutil")

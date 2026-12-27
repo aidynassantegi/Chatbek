@@ -73,7 +73,7 @@ final class BlockStackView: NSStackView {
 final class TableBlockView: BubbleView {
     private let stack = NSStackView()
     private var shape: (header: [String], rows: [[String]], alignments: [NSTextAlignment])?
-    private let copyButton = HoverButton(symbol: "doc.on.doc", toolTip: String(localized: "Copy table"), pointSize: 12)
+    private let copyButton = HoverButton(icon: .copy, toolTip: String(localized: "Copy table"), pointSize: 12)
 
     init() {
         super.init(color: .clear, radius: 8, border: Palette.border)
@@ -154,7 +154,7 @@ final class TableBlockView: BubbleView {
             let style = NSMutableParagraphStyle()
             style.alignment = index < alignments.count ? alignments[index] : .left
             style.lineSpacing = 2
-            let font = isHeader ? NSFont.systemFont(ofSize: 13, weight: .semibold) : NSFont.systemFont(ofSize: 13)
+            let font = isHeader ? NSFont.app(ofSize: 14, weight: .semibold) : NSFont.app(ofSize: 14)
             let label = WrappingLabel.make()
             label.attributedStringValue = Markdown.inline(cell, font: font, style: style)
             let padded = NSView()
@@ -197,7 +197,7 @@ final class TableBlockView: BubbleView {
 /// Внутри — те же блоки, что в ответе (абзацы, таблицы, код). Копируется читаемый текст без разметки.
 final class QuoteBlockView: BubbleView {
     private let content = BlockStackView()
-    private let copyButton = HoverButton(symbol: "doc.on.doc", toolTip: String(localized: "Copy"), pointSize: 12)
+    private let copyButton = HoverButton(icon: .copy, toolTip: String(localized: "Copy"), pointSize: 12)
 
     init() {
         super.init(color: Palette.quote, radius: 12)

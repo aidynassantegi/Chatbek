@@ -12,9 +12,10 @@ A native macOS app for AI chats: a full main window like the ChatGPT and Claude 
 - **Any model** — Claude Code (your Claude subscription), Anthropic API, OpenAI, Google Gemini, OpenRouter, Ollama or a custom OpenAI-compatible server (LM Studio, Groq, DeepSeek, Mistral…). Pick a model from the message field; every chat remembers its own.
 - **Chats are folders** — `~/Chatbek/<topic>/chat.md`. After the first answer the model names the chat, and the folder is renamed.
 - **Rich Markdown** — headings, tables, quotes, task lists, nested lists, strikethrough and code blocks with syntax highlighting.
+- **Text actions** — select text in any app, press a shortcut, and the model rewrites or translates it in place using your own prompt.
 - **Local voice input** — speech recognition on your Mac with [whisper.cpp](https://github.com/ggml-org/whisper.cpp), like Handy. Your own vocabulary and corrections.
 - **Hide from screen sharing** — keep the windows out of screenshots, recordings and calls.
-- **Native look** — frosted glass tinted with the icon's lagoon colors, light and dark themes, Reduce Motion support, English and Russian interface.
+- **Native look** — calm muted colors on frosted glass, light and dark themes, a typeface drawn for Cyrillic, settings inside the main window, English and Russian interface.
 
 ```
 ~/Chatbek/
@@ -90,9 +91,22 @@ Enable it in **Settings → Voice** and download a model there — nothing is bu
 
 Models live in `~/Library/Application Support/Chatbek/Models`.
 
+## Text actions
+
+Select text in Telegram, a browser or any other app and press a shortcut: Chatbek replaces it with the model's version. ⌘Z brings the original back.
+
+| Shortcut | Action |
+|---|---|
+| ⌃⌥R | rephrase: fix mistakes, remove filler words |
+| ⌃⌥E | translate to English |
+
+Change these prompts and shortcuts or add your own in **Settings → Actions**. Press the shortcut again to cancel. If you switch to another window or change the selection while the model is working, nothing is replaced and the result goes to the clipboard.
+
+macOS asks for **Accessibility** access, because Chatbek presses ⌘C and ⌘V for you. Your clipboard is restored afterwards. After an update macOS may ask to grant this access again.
+
 ## Privacy
 
-Chats are local Markdown files, keys are in the Keychain, and speech is recognized on your Mac. Chatbek sends your messages only to the model provider you choose. Deleted chats go to the macOS Trash.
+Chats are local Markdown files, keys are in the Keychain, and speech is recognized on your Mac. Chatbek sends your messages, and the text you select for an action, only to the model provider you choose. Deleted chats go to the macOS Trash.
 
 ## Contributing
 
@@ -100,6 +114,6 @@ Issues and pull requests are welcome. The app is plain AppKit with no dependenci
 
 ## License
 
-[MIT](LICENSE)
+[MIT](LICENSE). Bundled: [Golos Text](https://github.com/googlefonts/golos-text) (OFL 1.1) and [Lucide](https://lucide.dev) icons (ISC); their licenses are in `Resources/Licenses`.
 
 Chatbek is an independent project and is not affiliated with Anthropic, OpenAI, Google or any other model provider.

@@ -3,7 +3,7 @@ import ServiceManagement
 
 /// Приложение целиком: главное окно и мини-окно, меню, Dock, menu bar, хоткей, настройки, голос.
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWindowDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private let onTopKey = "alwaysOnTop"
     private let miniFrameName = "ChatbekWindow"
     private let mainFrameName = "ChatbekMainWindow"
@@ -28,7 +28,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private var privacyItem: NSMenuItem!
     private var hotKey: HotKey?
     private var shortcut = Shortcut.load()
-    private var settingsWindow: NSWindow?
+    private lazy var textActions = TextActionRunner(providers: providers)
+    private var actionHotKeys: [UUID: HotKey] = [:]
+    private var actionModelPopover: NSPopover?
+    private var mainView: MainView!
+    private weak var generalView: SettingsView?
     private weak var providersView: ProvidersSettingsView?
 
     private let recorder = AudioRecorder()
@@ -49,6 +53,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         buildMiniPanel()
         buildStatusItem()
         registerHotKey()
+        registerActionHotKeys()
         providers.onChange = { [weak self] in
             guard let self else { return }
             self.main.updateModelTitle()
@@ -84,10 +89,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let chatView = ChatView(frame: NSRect(origin: .zero, size: size))
         let sidebarList = ChatListViewController(chats: [], current: nil)
         sidebarList.focusSearchOnAppear = false
-        let mainView = MainView(frame: NSRect(origin: .zero, size: size), chatView: chatView)
+        mainView = MainView(frame: NSRect(origin: .zero, size: size), chatView: chatView)
         mainView.sidebar.setList(sidebarList.view)
         mainWindow.contentView = mainView
         mainWindow.typingTarget = chatView.inputView
+        mainWindow.onCancel = { [weak self] in self?.closeSettings() }
 
         main = makeController(chatView, lastChatKey: "lastChat", sidebarList: sidebarList)
         main.onTitleChange = { [weak self] title in self?.mainWindow.title = title }
@@ -144,7 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     @objc func showMainWindow() {
         NSApp.activate(ignoringOtherApps: true)
         mainWindow.makeKeyAndOrderFront(nil)
-        mainWindow.makeFirstResponder(main.chatView.inputView)
+        if mainView.settings == nil { mainWindow.makeFirstResponder(main.chatView.inputView) }
     }
 
     /// Хоткей: показать мини-окно поверх всего, не вытаскивая главное окно; повторно — спрятать.
@@ -174,6 +180,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     /// Кнопка в мини-окне или ⌃⌘F: открыть тот же чат в главном окне.
     private func openInMain() {
         if let chat = mini.currentChat { main.openChat(chat) } else { main.startNewChat() }
+        closeSettings()
         hideMini()
         showMainWindow()
     }
@@ -196,6 +203,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     // MARK: - Действия для активного окна (меню и горячие клавиши)
 
     @objc func newChat() {
+        if active === main { closeSettings() }
         active.startNewChat()
         if active === main { showMainWindow() }
     }
@@ -216,24 +224,66 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             ? String(localized: "\(shortcut.label) is used by another app") : nil
     }
 
+    /// Хоткеи действий над выделенным текстом. Действие без промпта ничего не делает.
+    private func registerActionHotKeys() {
+        actionHotKeys = [:]
+        for action in TextActionStore.actions {
+            guard let shortcut = action.shortcut,
+                  !action.prompt.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { continue }
+            actionHotKeys[action.id] = HotKey(keyCode: shortcut.keyCode, modifiers: shortcut.modifiers) { [weak self] in
+                self?.textActions.run(action)
+            }
+        }
+    }
+
+    /// Пока записывают новое сочетание, старые не должны срабатывать.
+    private func suspendHotKeys(_ suspended: Bool) {
+        if suspended {
+            hotKey = nil
+            actionHotKeys = [:]
+        } else {
+            registerHotKey()
+            registerActionHotKeys()
+        }
+    }
+
+    private func showActionModelPicker(_ anchor: NSView, settings: TextActionsSettingsView) {
+        let sections = providers.availableProviders.compactMap { kind in providers.models[kind].map { (kind, $0) } }
+        let picker = ModelPickerViewController(sections: sections, selected: TextActionStore.model)
+        let popover = NSPopover()
+        popover.contentViewController = picker
+        popover.behavior = .transient
+        picker.onSelect = { [weak popover, weak settings] model in
+            popover?.close()
+            TextActionStore.model = model
+            settings?.updateModel()
+        }
+        picker.onSettings = { [weak self, weak popover] in
+            popover?.close()
+            self?.openSettings(tab: 1)
+        }
+        actionModelPopover = popover
+        popover.show(relativeTo: anchor.bounds, of: anchor, preferredEdge: .minY)
+        applyHideFromCapture()
+    }
+
     // MARK: - Настройки
 
     private func openSettings(tab: Int) {
-        NSApp.activate(ignoringOtherApps: true)
-        if let settingsWindow, let tabs = settingsWindow.contentViewController as? NSTabViewController {
-            tabs.selectedTabViewItemIndex = tab
-            settingsWindow.makeKeyAndOrderFront(nil)
+        if let settings = mainView.settings {
+            settings.select(tab)
+            showMainWindow()
             return
         }
 
         let general = SettingsView(shortcut: shortcut)
+        generalView = general
         general.setFolder(store.root)
         general.setHotKeyAvailable(hotKey?.isRegistered != false)
         general.onTopCheckbox.state = UserDefaults.standard.bool(forKey: onTopKey) ? .on : .off
         general.loginCheckbox.state = SMAppService.mainApp.status == .enabled ? .on : .off
         general.recorder.onRecordingChange = { [weak self] recording in
-            guard let self else { return }
-            if recording { self.hotKey = nil } else { self.registerHotKey() }
+            self?.suspendHotKeys(recording)
         }
         general.recorder.onChange = { [weak self, weak general] newShortcut in
             guard let self else { return }
@@ -273,44 +323,34 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         let voice = VoiceSettingsView()
         voice.onChange = { [weak self] in self?.updateVoiceAvailability() }
 
-        let tabs = NSTabViewController()
-        tabs.tabStyle = .toolbar
-        for (title, symbol, view) in [(String(localized: "General"), "gearshape", general as NSView),
-                                      (String(localized: "Models"), "cpu", models as NSView),
-                                      (String(localized: "Voice"), "mic", voice as NSView)] {
-            let controller = NSViewController()
-            controller.view = view
-            controller.preferredContentSize = view.fittingSize
-            let item = NSTabViewItem(viewController: controller)
-            item.label = title
-            item.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
-            tabs.addTabViewItem(item)
+        let actions = TextActionsSettingsView { [weak self] in self?.providers.displayName($0) ?? $0.id }
+        actions.onChange = { [weak self] in self?.registerActionHotKeys() }
+        actions.onRecordingChange = { [weak self] in self?.suspendHotKeys($0) }
+        actions.isShortcutTaken = { [weak self] id in self?.actionHotKeys[id]?.isRegistered == false }
+        actions.onChooseModel = { [weak self, weak actions] anchor in
+            if let actions { self?.showActionModelPicker(anchor, settings: actions) }
         }
-        tabs.selectedTabViewItemIndex = tab
 
-        let window = NSWindow(contentViewController: tabs)
-        window.styleMask = [.titled, .closable]
-        window.toolbarStyle = .preference
-        window.title = String(localized: "Settings")
-        window.level = .floating
-        window.isReleasedWhenClosed = false
-        window.delegate = self
-        window.center()
-        settingsWindow = window
-        applyHideFromCapture()
-        window.makeKeyAndOrderFront(nil)
+        let pane = SettingsPane(pages: [(.settings, String(localized: "General"), general), (.cpu, String(localized: "Models"), models),
+                                        (.mic, String(localized: "Voice"), voice), (.wand, String(localized: "Actions"), actions)])
+        pane.onClose = { [weak self] in self?.closeSettings() }
+        mainView.showSettings(pane)
+        pane.select(tab)
+        mainWindow.typingTarget = nil // поля ввода чата не видно: печать туда не перенаправляем
+        mainWindow.title = String(localized: "Settings")
+        showMainWindow()
     }
 
-    func windowShouldClose(_ sender: NSWindow) -> Bool {
-        sender.makeFirstResponder(nil) // сохранить ключ из поля, в котором ещё курсор
+    /// Вернуться из настроек к чату. Возвращает true, если настройки были открыты.
+    @discardableResult
+    private func closeSettings() -> Bool {
+        guard mainView.settings != nil else { return false }
+        mainWindow.makeFirstResponder(nil) // сохранить ключ из поля, в котором ещё курсор
+        mainView.showSettings(nil)
+        mainWindow.typingTarget = main.chatView.inputView
+        mainWindow.title = main.chatView.title
+        mainWindow.makeFirstResponder(main.chatView.inputView)
         return true
-    }
-
-    func windowWillClose(_ notification: Notification) {
-        guard let window = notification.object as? NSWindow, window === settingsWindow else { return }
-        let tabs = window.contentViewController as? NSTabViewController
-        (tabs?.tabViewItems.first?.viewController?.view as? SettingsView)?.recorder.stop()
-        settingsWindow = nil
     }
 
     @objc private func autoTitleChanged(_ sender: NSButton) {
@@ -344,8 +384,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
         openPanel.prompt = String(localized: "Choose")
         guard openPanel.runModal() == .OK, let url = openPanel.url else { return }
         store.root = url
-        let tabs = settingsWindow?.contentViewController as? NSTabViewController
-        (tabs?.tabViewItems.first?.viewController?.view as? SettingsView)?.setFolder(url)
+        generalView?.setFolder(url)
         main.startNewChat()
         mini.startNewChat()
     }
@@ -358,7 +397,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     /// ⌘D в активном окне.
-    @objc func toggleDictation() { dictate(in: active) }
+    @objc func toggleDictation() {
+        if active === main { closeSettings() }
+        dictate(in: active)
+    }
 
     /// 🎤 или ⌘D: первое нажатие начинает запись, второе — распознаёт и вставляет текст в поле ввода.
     private func dictate(in controller: ChatController) {
@@ -436,13 +478,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     private func applyHideFromCapture() {
         let hidden = UserDefaults.standard.bool(forKey: hideFromCaptureKey)
         let type: NSWindow.SharingType = hidden ? .none : .readOnly
-        let windows = [mainWindow, miniPanel, settingsWindow] + main.popoverWindows + mini.popoverWindows
+        let windows = [mainWindow, miniPanel, textActions.hud,
+                       actionModelPopover?.contentViewController?.view.window] + main.popoverWindows + mini.popoverWindows
         windows.compactMap { $0 }.forEach { $0.sharingType = type }
         privacyItem?.state = hidden ? .on : .off
         main.chatView.isHiddenFromCapture = hidden
         mini.chatView.isHiddenFromCapture = hidden
-        let tabs = settingsWindow?.contentViewController as? NSTabViewController
-        (tabs?.tabViewItems.first?.viewController?.view as? SettingsView)?.hideFromCaptureCheckbox.state = hidden ? .on : .off
+        generalView?.hideFromCaptureCheckbox.state = hidden ? .on : .off
     }
 
     // MARK: - Меню приложения
@@ -552,11 +594,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
     }
 
     @objc private func newChatInMain() {
+        closeSettings()
         main.startNewChat()
         showMainWindow()
     }
 
-    /// Силуэт иконки приложения для menu bar: облачко с вырезанными тремя точками.
+    /// Силуэт иконки приложения для menu bar: облачко с вырезанными строками текста.
     /// Шаблонное изображение, поэтому macOS сама красит его под светлую и тёмную строку меню.
     private static func statusIcon() -> NSImage {
         let image = NSImage(size: NSSize(width: 18, height: 16), flipped: false) { _ in
@@ -569,10 +612,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
             NSColor.black.setFill()
             bubble.fill()
 
-            // Три точки «печатает…» вырезаны из облачка.
             NSGraphicsContext.current?.compositingOperation = .destinationOut
-            for x in [5.6, 9.0, 12.4] {
-                NSBezierPath(ovalIn: NSRect(x: x - 1.35, y: 7.9, width: 2.7, height: 2.7)).fill()
+            for (y, width) in [(9.8, 8.0), (6.6, 5.0)] {
+                NSBezierPath(roundedRect: NSRect(x: 5, y: y, width: width, height: 1.7), xRadius: 0.85, yRadius: 0.85).fill()
             }
             return true
         }
@@ -598,6 +640,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate, NSWind
 
     @objc private func openRecent(_ sender: NSMenuItem) {
         guard let chat = sender.representedObject as? URL else { return }
+        closeSettings()
         main.openChat(chat)
         showMainWindow()
     }

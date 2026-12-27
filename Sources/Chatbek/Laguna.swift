@@ -95,8 +95,38 @@ extension NSView {
 }
 
 extension NSFont {
-    static func rounded(ofSize size: CGFloat, weight: NSFont.Weight) -> NSFont {
-        let font = NSFont.systemFont(ofSize: size, weight: weight)
-        return font.fontDescriptor.withDesign(.rounded).flatMap { NSFont(descriptor: $0, size: size) } ?? font
+    /// Golos Text из Resources/Fonts — весь текст приложения. Код остаётся моноширинным системным.
+    static func app(ofSize size: CGFloat, weight: NSFont.Weight = .regular) -> NSFont {
+        let name = weight >= .bold ? "Bold" : weight >= .semibold ? "SemiBold" : weight >= .medium ? "Medium" : "Regular"
+        return NSFont(name: "GolosText-\(name)", size: size) ?? .systemFont(ofSize: size, weight: weight)
     }
+
+    private var isApp: Bool { fontName.hasPrefix("GolosText") }
+
+    var emboldened: NSFont {
+        isApp ? .app(ofSize: pointSize, weight: .semibold) : NSFontManager.shared.convert(self, toHaveTrait: .boldFontMask)
+    }
+
+    /// Курсива в Golos Text нет: наклоняем прямое начертание.
+    var slanted: NSFont {
+        guard isApp else { return NSFontManager.shared.convert(self, toHaveTrait: .italicFontMask) }
+        let slant = AffineTransform(m11: pointSize, m12: 0, m21: pointSize * 0.18, m22: pointSize, tX: 0, tY: 0)
+        return NSFont(descriptor: fontDescriptor.withMatrix(slant), textTransform: slant) ?? self
+    }
+}
+
+extension NSView {
+    /// Подписи и поля, которым шрифт не задавали, стоят в системном: переводим их на шрифт приложения.
+    /// Обычные кнопки macOS не трогаем: их высота рассчитана на системный шрифт.
+    func useAppFont() {
+        let isSystemButton = self is NSPopUpButton || (self as? NSButton)?.imagePosition == .noImage
+        if !isSystemButton, let control = self as? NSControl, let font = control.font, font.fontName.hasPrefix(".") {
+            control.font = .app(ofSize: font.pointSize + 1)
+        }
+        subviews.forEach { $0.useAppFont() }
+    }
+}
+
+extension NSFont.Weight {
+    static func >= (a: NSFont.Weight, b: NSFont.Weight) -> Bool { a.rawValue >= b.rawValue }
 }
