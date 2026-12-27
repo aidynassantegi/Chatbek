@@ -369,7 +369,7 @@ final class AssistantMessageView: NSView {
     private(set) var markdown = ""
     var isLast = false { didSet { updateActions() } }
 
-    private let content = NSStackView()
+    private let content = BlockStackView()
     private let pulse = PulseView()
     private let copyButton = HoverButton(symbol: "doc.on.doc", toolTip: String(localized: "Copy"), pointSize: 12.5)
     private var finished = false
@@ -377,9 +377,6 @@ final class AssistantMessageView: NSView {
 
     init() {
         super.init(frame: .zero)
-        content.orientation = .vertical
-        content.alignment = .leading
-        content.spacing = 12
         copyButton.onClick = { [weak self] in self?.copy() }
 
         for view in [content, pulse, copyButton] as [NSView] {
@@ -406,65 +403,12 @@ final class AssistantMessageView: NSView {
         self.markdown = markdown
         pulse.isHidden = !markdown.isEmpty
 
-        // Переиспользуем уже созданные блоки, чтобы при стриминге не пересоздавать всё на каждый кусок.
-        let blocks = Markdown.blocks(markdown)
-        var views = content.arrangedSubviews
-        for (index, block) in blocks.enumerated() {
-            let existing = index < views.count ? views[index] : nil
-            switch block {
-            case .text(let text):
-                if let label = existing as? WrappingLabel {
-                    if label.attributedStringValue != text { label.attributedStringValue = text }
-                } else {
-                    let label = WrappingLabel.make()
-                    label.attributedStringValue = text
-                    replace(at: index, in: &views, with: label)
-                }
-            case .code(let language, let code):
-                if let block = existing as? CodeBlockView {
-                    block.update(language: language, code: code)
-                } else {
-                    let block = CodeBlockView()
-                    block.update(language: language, code: code)
-                    replace(at: index, in: &views, with: block)
-                }
-            case .table(let header, let rows, let alignments):
-                if let table = existing as? TableBlockView {
-                    table.update(header: header, rows: rows, alignments: alignments)
-                } else {
-                    let table = TableBlockView()
-                    table.update(header: header, rows: rows, alignments: alignments)
-                    replace(at: index, in: &views, with: table)
-                }
-            case .quote(let text):
-                if let quote = existing as? QuoteBlockView {
-                    quote.update(text)
-                } else {
-                    let quote = QuoteBlockView()
-                    quote.update(text)
-                    replace(at: index, in: &views, with: quote)
-                }
-            case .rule:
-                if !(existing is RuleView) { replace(at: index, in: &views, with: RuleView()) }
-            }
-        }
-        for view in views.dropFirst(blocks.count) { view.removeFromSuperview() }
+        content.update(Markdown.blocks(markdown))
     }
 
     func finish() {
         finished = true
         updateActions()
-    }
-
-    private func replace(at index: Int, in views: inout [NSView], with view: NSView) {
-        if index < views.count {
-            views[index].removeFromSuperview()
-            views.remove(at: index)
-        }
-        view.translatesAutoresizingMaskIntoConstraints = false
-        content.insertArrangedSubview(view, at: index)
-        view.widthAnchor.constraint(equalTo: content.widthAnchor).isActive = true
-        views.insert(view, at: index)
     }
 
     private func copy() {
@@ -496,6 +440,8 @@ final class CodeBlockView: BubbleView {
     private let codeLabel = WrappingLabel.make()
     private var code = ""
     private var language = ""
+
+    var text: String { code }
 
     init() {
         super.init(color: Palette.codeBlock, radius: 10)

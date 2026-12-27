@@ -8,7 +8,7 @@ enum Markdown {
         case text(NSAttributedString)
         case code(language: String, code: String)
         case table(header: [String], rows: [[String]], alignments: [NSTextAlignment])
-        case quote(NSAttributedString)
+        case quote([Block])
         case rule
     }
 
@@ -38,7 +38,9 @@ enum Markdown {
             textLines = []
         }
         func flushQuote() {
-            if let rendered = renderText(quoteLines, color: .secondaryLabelColor) { blocks.append(.quote(rendered)) }
+            guard !quoteLines.isEmpty else { return }
+            let inner = Markdown.blocks(quoteLines.joined(separator: "\n"))
+            if !inner.isEmpty { blocks.append(.quote(inner)) }
             quoteLines = []
         }
 
